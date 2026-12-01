@@ -732,3 +732,10 @@ body.detail .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .glist p{margin:0;color:var(--mut);font-size:14.5px;line-height:1.5}
 .gfoot{margin-top:22px;display:grid;gap:14px}
 .gfoot p{margin:0;font-size:12.5px}
+
+/* clubs filter */
+.flabel{margin:16px 0 0;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.flabel+.vibes{margin-top:8px}
+.chip.vc{padding:0 14px 0 4px;gap:8px;height:38px}
+.chip.vc img{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:none}
+.fcard .body .tag{align-self:flex-start}

@@ -217,7 +217,7 @@
   }
 
   /* ================= NIGHTS ================= */
-  const NS = { d: 'all', g: null, area: 'All Goa', q: '' };
+  const NS = { d: 'all', g: null, v: null, area: 'All Goa', q: '' };
   function dayMatch(e) {
     if (NS.d === 'all') return true;
     const n = dayDiff(e.start);
@@ -230,6 +230,7 @@
       const v = V(e.venue);
       if (!dayMatch(e)) return false;
       if (NS.g && !e.genres.includes(NS.g)) return false;
+      if (NS.v && e.venue !== NS.v) return false;
       if (NS.area !== 'All Goa' && v.area !== NS.area) return false;
       if (q && !(e.title + ' ' + v.name + ' ' + v.area + ' ' + genreLine(e) + ' ' + e.lineup.map((a) => A(a).name).join(' ')).toLowerCase().includes(q)) return false;
       return true;
@@ -238,6 +239,8 @@
   function nights(qs) {
     if (qs.d !== undefined) NS.d = qs.d;
     if (qs.g !== undefined) NS.g = qs.g || null;
+    if (qs.v !== undefined) NS.v = qs.v || null;
+    const clubs = [...D.venues].sort((a, b) => b.rating - a.rating);
     const feat = upcoming().filter((e) => e.featured);
     const trend = [...upcoming()].sort((a, b) => b.sold * b.going - a.sold * a.going).slice(0, 5);
     const days = [];
@@ -253,7 +256,8 @@
         <button class="day wide${NS.d === 'wk' ? ' on' : ''}" data-d="wk">Weekend</button>
         ${days.map((d, n) => `<button class="day${NS.d === String(n) ? ' on' : ''}" data-d="${n}"><small>${n === 0 ? 'Today' : DAYS[d.getDay()]}</small><b>${d.getDate()}</b></button>`).join('')}
       </div>
-      <div class="vibes" id="vibes"><button class="chip${!NS.g ? ' on' : ''}" data-g="">All music</button>${D.genres.map((g) => `<button class="chip${NS.g === g.id ? ' on' : ''}" data-g="${g.id}">${g.name}</button>`).join('')}</div>
+      <div class="flabel">Clubs in Goa</div>
+      <div class="vibes" id="vibes"><button class="chip${!NS.v ? ' on' : ''}" data-v="">All clubs</button>${clubs.map((v) => `<button class="chip vc${NS.v === v.id ? ' on' : ''}" data-v="${v.id}"><img src="${nimg(v.img, true)}" alt="">${esc(v.name)}</button>`).join('')}</div>
     </section>
 
     <section class="feat" id="feat">
@@ -274,7 +278,7 @@
     <section class="sec lg">${sh('', 'Popular this week')}
       <div class="wrap"><div class="ranks">${trend.map((e, n) => `<a class="rank" href="#/nights/e/${e.id}"><span class="n">${n + 1}</span><div class="th"><img src="${nimg(e.img, true)}" alt="" loading="lazy"></div><div><h4>${esc(e.title)}</h4><p>${dlabel(e.start)}, ${V(e.venue).area}</p></div><div class="pr">${inr(e.from)}</div></a>`).join('')}</div></div></section>
 
-    <section class="sec lg">${sh('', 'Places to go')}
+    <section class="sec lg">${sh('', 'Top clubs and bars')}
       ${rail(D.venues.map(vcard).join(''))}</section>
 
     <section class="sec lg wrap"><div class="pcta"><div><h3 class="h1 fit">Own a club or bar?</h3><p>Sell tickets for your events on Goahh! and let guests show their ticket on their phone at the door.</p><a class="btn glow" href="#/partner">Find out more</a></div></div></section>
@@ -283,21 +287,21 @@
   function renderResults() {
     const list = filtered();
     const dl = NS.d === 'all' ? 'All events' : NS.d === 'wk' ? 'This weekend' : NS.d === '0' ? 'Tonight' : NS.d === '1' ? 'Tomorrow' : dlabel((() => { const d = new Date(); d.setDate(d.getDate() + Number(NS.d)); return d; })());
-    $('#rk').textContent = list.length + (list.length === 1 ? ' event' : ' events') + (NS.area !== 'All Goa' ? ' in ' + NS.area : '') + (NS.g ? ', ' + G(NS.g).name : '') + (NS.q ? ', “' + NS.q + '”' : '');
+    $('#rk').textContent = list.length + (list.length === 1 ? ' event' : ' events') + (NS.area !== 'All Goa' ? ' in ' + NS.area : '') + (NS.v ? ' at ' + V(NS.v).name : '') + (NS.g ? ', ' + G(NS.g).name : '') + (NS.q ? ', “' + NS.q + '”' : '');
     $('#rt').textContent = dl;
-    $('#clear').hidden = !(NS.d !== 'all' || NS.g || NS.area !== 'All Goa' || NS.q);
-    $('#egrid').innerHTML = list.length ? list.map(ecard).join('') : `<div class="empty" style="grid-column:1/-1"><b>Nothing found</b>Try another day or type of music.</div>`;
+    $('#clear').hidden = !(NS.d !== 'all' || NS.g || NS.v || NS.area !== 'All Goa' || NS.q);
+    $('#egrid').innerHTML = list.length ? list.map(ecard).join('') : `<div class="empty" style="grid-column:1/-1"><b>Nothing found</b>Try another day or club.</div>`;
   }
   function mountNights(qs) {
     if (qs.q) { NS.q = qs.q; $('#nq').value = qs.q; }
     renderResults();
     const jump = () => { if (window.scrollY < $('#results').offsetTop - 300) return; };
     $('#days').onclick = (e) => { const b = e.target.closest('[data-d]'); if (!b) return; NS.d = b.dataset.d; $$('#days .day').forEach((x) => x.classList.toggle('on', x === b)); renderResults(); scrollResults(); };
-    $('#vibes').onclick = (e) => { const b = e.target.closest('[data-g]'); if (!b) return; NS.g = b.dataset.g || null; $$('#vibes .chip').forEach((x) => x.classList.toggle('on', x === b)); renderResults(); scrollResults(); };
+    $('#vibes').onclick = (e) => { const b = e.target.closest('[data-v]'); if (!b) return; NS.v = b.dataset.v || null; $$('#vibes .chip').forEach((x) => x.classList.toggle('on', x === b)); renderResults(); scrollResults(); };
     $('#area').onchange = (e) => { NS.area = e.target.value; renderResults(); };
     let qt; $('#nq').oninput = (e) => { clearTimeout(qt); qt = setTimeout(() => { NS.q = e.target.value; renderResults(); }, 120); };
-    $('#clear').onclick = () => { NS.d = 'all'; NS.g = null; NS.area = 'All Goa'; NS.q = ''; go('#/nights', true); };
-    if (qs.g || qs.d || qs.q) setTimeout(() => scrollResults(true), 300);
+    $('#clear').onclick = () => { NS.d = 'all'; NS.g = null; NS.v = null; NS.area = 'All Goa'; NS.q = ''; go('#/nights', true); };
+    if (qs.g || qs.v || qs.d || qs.q) setTimeout(() => scrollResults(true), 300);
     // featured carousel
     const tr = $('#ftrack'), dots = $$('#fdots i'), cards = $$('.fcard', tr);
     let fi = 0, timer, paused = false;
@@ -513,7 +517,7 @@
       <div><h2 class="h2" style="margin-bottom:14px">Coming up</h2>${evs.length ? `<div class="egrid">${evs.map(ecard).join('')}</div>` : '<div class="empty"><b>Nothing listed right now</b>Check back soon.</div>'}</div>
       <div><h2 class="h2" style="margin-bottom:12px">Location</h2><div class="map">${mapSvg()}<div class="pin"><b>${esc(v.name)}</b><i></i></div></div></div>
     </div>
-    <section class="sec lg">${sh('', 'More places to go')}${rail(D.venues.filter((x) => x.id !== id).map(vcard).join(''))}</section><div style="height:40px"></div>`;
+    <section class="sec lg">${sh('', 'More clubs in Goa')}${rail(D.venues.filter((x) => x.id !== id).map(vcard).join(''))}</section><div style="height:40px"></div>`;
   }
   function mountVenue() {
     const img = $('#eimg'); if (!img) return;
