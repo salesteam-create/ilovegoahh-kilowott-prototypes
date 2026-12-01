@@ -163,6 +163,9 @@
       <div class="rail" style="--cw:82%">${tonight.map(ecard).join('')}</div>
     </section>
 
+    <section class="sec lg">${sh('', 'Clubs in Goa', ['See all', '#/nights'])}
+      ${rail(D.venues.map((v) => `<a class="clogo" href="#/nights/v/${v.id}"><div class="lg">${vlogo(v)}</div><b>${esc(v.name)}</b><small>${v.area}</small></a>`).join(''), 'clogos')}</section>
+
     <section class="sec lg">${sh('', 'Shop by category', ['See all', '#/shop'])}
       <div class="cats">${D.cats.map((c) => `<a class="cat" href="#/shop?c=${c.to || c.id}"><div class="c"><img src="${pimg(c.img)}" alt="" loading="lazy"></div>${c.name}</a>`).join('')}</div></section>
 
@@ -248,7 +251,7 @@
     for (let n = 0; n < 10; n++) { const d = new Date(); d.setDate(d.getDate() + n); days.push(d); }
     return `
     <section class="wrap nhead">
-      <label class="loc">${ic(I.pin, 'sm')}<select id="area" aria-label="Area">${D.areas.map((a) => `<option${a === NS.area ? ' selected' : ''}>${a}</option>`).join('')}</select>${ic('<path d="M6 9l6 6 6-6"/>', 'sm')}</label>
+      <div class="vibes areas" id="areas" role="group" aria-label="Area">${D.areas.map((a) => `<button class="chip${a === NS.area ? ' on' : ''}" data-a="${a}">${a === 'All Goa' ? ic(I.pin, 'sm') : ''}${a}</button>`).join('')}</div>
       <h1 class="h1 fit">Goa<br><span class="gtext">after dark</span></h1>
       <p>Parties, clubs and sunset shows across Goa. Book in a minute and show your ticket on your phone at the door.</p>
       <label class="search">${ic('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', 'sm')}<input id="nq" type="search" placeholder="Search events or places" value="${esc(NS.q)}" autocomplete="off"></label>
@@ -299,7 +302,7 @@
     const jump = () => { if (window.scrollY < $('#results').offsetTop - 300) return; };
     $('#days').onclick = (e) => { const b = e.target.closest('[data-d]'); if (!b) return; NS.d = b.dataset.d; $$('#days .day').forEach((x) => x.classList.toggle('on', x === b)); renderResults(); scrollResults(); };
     $('#vibes').onclick = (e) => { const b = e.target.closest('[data-v]'); if (!b) return; NS.v = b.dataset.v || null; $$('#vibes .chip').forEach((x) => x.classList.toggle('on', x === b)); renderResults(); scrollResults(); };
-    $('#area').onchange = (e) => { NS.area = e.target.value; renderResults(); };
+    $('#areas').onclick = (e) => { const b = e.target.closest('[data-a]'); if (!b) return; NS.area = b.dataset.a; $$('#areas .chip').forEach((x) => x.classList.toggle('on', x === b)); renderResults(); scrollResults(); };
     let qt; $('#nq').oninput = (e) => { clearTimeout(qt); qt = setTimeout(() => { NS.q = e.target.value; renderResults(); }, 120); };
     $('#clear').onclick = () => { NS.d = 'all'; NS.g = null; NS.v = null; NS.area = 'All Goa'; NS.q = ''; go('#/nights', true); };
     if (qs.g || qs.v || qs.d || qs.q) setTimeout(() => scrollResults(true), 300);
