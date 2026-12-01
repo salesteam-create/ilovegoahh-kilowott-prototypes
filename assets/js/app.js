@@ -97,28 +97,26 @@
   /* ---------- reusable bits ---------- */
   const genreLine = (e) => e.genres.map((g) => G(g).name).join(' · ');
   function ecard(e) {
-    const v = V(e.venue), g = G(e.genres[0]), sv = saved.includes(e.id);
+    const v = V(e.venue), sv = saved.includes(e.id);
     const left = e.tiers.reduce((a, t) => a + t.left, 0);
-    const tag = isLive(e) ? '<span class="tag live">Live now</span>' : e.sold > 0.85 ? `<span class="tag hot">${ic(I.fire, 'sm')}Almost gone</span>` : e.sold > 0.6 ? '<span class="tag">Selling fast</span>' : '';
-    return `<a class="ecard" href="#/nights/e/${e.id}" style="--c:${g.c}">
+    const tag = isLive(e) ? '<span class="tag live">On now</span>' : left < 60 ? '<span class="tag hot">Few tickets left</span>' : '';
+    return `<a class="ecard" href="#/nights/e/${e.id}">
       <img src="${nimg(e.img, true)}" alt="" loading="lazy">
       <div class="date"><small>${MON[e.start.getMonth()].toUpperCase()}</small><b>${e.start.getDate()}</b></div>
-      <div class="tr"><button class="save${sv ? ' on' : ''}" data-save="${e.id}" aria-label="Save ${esc(e.title)}">${ic(I.heart, 'sm')}</button>${tag}</div>
-      <div class="b"><div class="g">${genreLine(e)}</div><h3>${esc(e.title)}</h3>
-      <div class="v">${ic(I.pin, 'sm')}${esc(v.name)}, ${v.area}</div>
-      <div class="f"><span>${dlabel(e.start)} · ${tm(e.start)}</span><b>${e.from === 0 ? 'Free' : 'from ' + inr(e.from)}</b></div>
-      <div class="bar"><i style="width:${Math.round(e.sold * 100)}%"></i></div>
-      <div class="sold"><span>${Math.round(e.sold * 100)}% sold</span>${left < 40 ? `<em>${left} left</em>` : `<span>${e.going.toLocaleString('en-IN')} going</span>`}</div></div></a>`;
+      <button class="save${sv ? ' on' : ''}" data-save="${e.id}" aria-label="Save ${esc(e.title)}">${ic(I.heart, 'sm')}</button>
+      <div class="b">${tag}<h3>${esc(e.title)}</h3>
+      <div class="v">${esc(v.name)}, ${v.area}</div>
+      <div class="f"><span>${dlabel(e.start)}, ${tm(e.start)}</span><b>${e.from === 0 ? 'Free' : 'From ' + inr(e.from)}</b></div></div></a>`;
   }
   function pcard(p) {
-    return `<div class="pcard"><a href="#/shop/p/${p.id}"><div class="pic" style="background:${p.tile}"><img src="${pimg(p.img)}" alt="${esc(p.name)}" loading="lazy">${p.badge ? `<span class="tag">${p.badge}</span>` : ''}</div>
-      <div class="nm">${esc(p.name)}</div><div class="pr">${inr(p.price)} <span>· ${p.size}</span></div></a>
-      <button class="add" data-add="${p.id}" aria-label="Add ${esc(p.name)} to bag">${ic(I.plus, 'sm')}</button></div>`;
+    return `<div class="pcard"><div class="picw"><a class="pic" href="#/shop/p/${p.id}" style="background:${p.tile}"><img src="${pimg(p.img)}" alt="${esc(p.name)}" loading="lazy">${p.badge ? `<span class="tag">${p.badge}</span>` : ''}</a>
+      <button class="add" data-add="${p.id}" aria-label="Add ${esc(p.name)} to bag">${ic(I.plus, 'sm')}</button></div>
+      <a href="#/shop/p/${p.id}"><div class="nm">${esc(p.name)}</div><div class="pr">${inr(p.price)} <span>${p.size}</span></div></a></div>`;
   }
   function vcard(v) {
     const n = upcoming().filter((e) => e.venue === v.id).length;
-    return `<a class="vcard" href="#/nights/v/${v.id}" style="--c:${v.c}"><div class="pic"><img src="${nimg(v.img, true)}" alt="" loading="lazy"><span class="tag">${n} upcoming</span></div>
-      <div class="info"><div class="mono">${v.mono}</div><div><h4>${esc(v.name)}</h4><p>${v.type} · ${v.area}</p></div><span class="rate">${ic(I.star, 'sm fill')}${v.rating}</span></div></a>`;
+    return `<a class="vcard" href="#/nights/v/${v.id}" style="--c:${v.c}"><div class="pic"><img src="${nimg(v.img, true)}" alt="" loading="lazy">${n ? `<span class="tag">${n} ${n === 1 ? 'event' : 'events'}</span>` : ''}</div>
+      <div class="info"><div class="mono">${v.mono}</div><div><h4>${esc(v.name)}</h4><p>${v.area}</p></div><span class="rate">${ic(I.star, 'sm fill')}${v.rating}</span></div></a>`;
   }
   function rail(inner, cls = '') {
     return `<div class="railwrap"><button class="rarr l" data-rail="-1" aria-label="Scroll left">${ic(I.arrowl, 'sm')}</button><div class="rail ${cls}">${inner}</div><button class="rarr r" data-rail="1" aria-label="Scroll right">${ic(I.arrow, 'sm')}</button></div>`;
@@ -131,62 +129,61 @@
     return `<footer class="foot">
       <div class="mark">I<span>${HEART}</span>GOAHH!</div>
       <div class="cols">
-        <div><h5>Shop</h5><ul><li><a href="#/shop?c=snacks">Cashews</a></li><li><a href="#/shop?c=drinks">Drinks</a></li><li><a href="#/shop?c=fragrance">Fragrance</a></li><li><a href="#/shop?c=apparel">Apparel</a></li></ul></div>
-        <div><h5>Nights</h5><ul><li><a href="#/nights">What’s on</a></li><li><a href="#/nights?d=0">Tonight</a></li><li><a href="#/tickets">My tickets</a></li><li><a href="#/partner">List your venue</a></li></ul></div>
-        <div><h5>Help</h5><ul><li><a href="#/profile">Account</a></li><li><a href="#/partner">For venues</a></li><li><a href="classic/index.html">Classic website</a></li></ul></div>
+        <div><h5>Shop</h5><ul><li><a href="#/shop?c=snacks">Cashews</a></li><li><a href="#/shop?c=drinks">Drinks</a></li><li><a href="#/shop?c=fragrance">Perfume</a></li><li><a href="#/shop?c=apparel">T-shirts</a></li></ul></div>
+        <div><h5>Nights</h5><ul><li><a href="#/nights">What’s on</a></li><li><a href="#/nights?d=0">Tonight</a></li><li><a href="#/tickets">My tickets</a></li><li><a href="#/partner">For clubs and bars</a></li></ul></div>
+        <div><h5>Help</h5><ul><li><a href="#/profile">Account</a></li><li><a href="classic/index.html">Old website</a></li></ul></div>
         <div><h5>Made in Goa</h5><ul><li>Panaji, Goa (sample address)</li><li>hello@ilovegoahh.com</li></ul></div>
       </div>
-      <div class="legal"><span>© 2026 I Love Goahh! · Design prototype. Venues, artists, events and prices are fictional. Photos from Unsplash.</span><span>Powered by <b>KILOWOTT</b></span></div>
+      <div class="legal"><span>© 2026 I Love Goahh! Demo site. Events, places and prices are made up. Photos from Unsplash.</span><span>Powered by <b>KILOWOTT</b></span></div>
     </footer>`;
   }
 
   /* ================= HOME ================= */
   function home() {
     const tonight = upcoming().slice(0, 8);
-    const goingOut = upcoming().filter((e) => dayDiff(e.start) <= 2).reduce((a, e) => a + e.going, 0);
     const best = ['cashew-plain', 'perfume', 'cashew-spicy', 'coffee', 'tee-chest', 'cashew-salted', 'tea', 'water-bottle'].map(P);
     const reels = [['ugc-walk', '@susegad.days'], ['ugc-bowl', '@goa.eats'], ['ugc-tea', '@morningsinpanjim'], ['ugc-water', '@coastal.runs'], ['ugc-tee', '@palolem.life']];
     return `
     <section class="hhero" id="hhero" aria-roledescription="carousel">
       <div class="hslide on" data-d="7"><img src="${nimg('dj-crowd')}" alt="DJ playing to a packed club" style="object-position:60% 40%">
-        <div class="hcopy"><span class="k">New · Goahh! Nights</span><h1 class="h1"><span><i>Goa,</i></span><span><i>after dark</i></span></h1><a class="btn" href="#/nights">Book tonight ${ic(I.arrow, 'sm')}</a></div></div>
+        <div class="hcopy"><span class="k">New on Goahh!</span><h1 class="h1"><span><i>Book your</i></span><span><i>night out</i></span></h1><a class="btn" href="#/nights">See what’s on</a></div></div>
       <div class="hslide light" data-d="11.8"><video src="${vid('hero-cashews')}" poster="${pimg('hero-cashews')}" muted playsinline loop preload="metadata"></video>
-        <div class="hcopy"><span class="k">The cashew edit</span><h1 class="h1"><span><i>Goan cashews,</i></span><span><i>roasted for crunch</i></span></h1><a class="btn" href="#/shop?c=snacks">Shop cashews ${ic(I.arrow, 'sm')}</a></div></div>
+        <div class="hcopy"><span class="k">The cashew edit</span><h1 class="h1"><span><i>Goan</i></span><span><i>cashews</i></span></h1><a class="btn" href="#/shop?c=snacks">Shop cashews</a></div></div>
       <div class="hslide" data-d="9"><video src="${vid('hero-perfume')}" poster="${pimg('hero-perfume')}" muted playsinline loop preload="metadata"></video>
-        <div class="hcopy"><span class="k">After dark</span><h1 class="h1"><span><i>Night Lover,</i></span><span><i>made to be noticed</i></span></h1><a class="btn" href="#/shop/p/perfume">Shop fragrance ${ic(I.arrow, 'sm')}</a></div></div>
+        <div class="hcopy"><span class="k">Night Lover perfume</span><h1 class="h1"><span><i>Made to</i></span><span><i>be noticed</i></span></h1><a class="btn" href="#/shop/p/perfume">Shop perfume</a></div></div>
       <div class="hslide light" data-d="9"><video src="${vid('hero-water')}" poster="${pimg('hero-water')}" muted playsinline loop preload="metadata"></video>
-        <div class="hcopy"><span class="k">Hydration, Goa style</span><h1 class="h1"><span><i>Drink the</i></span><span><i>susegad life</i></span></h1><a class="btn" href="#/shop?c=drinks">Shop drinks ${ic(I.arrow, 'sm')}</a></div></div>
+        <div class="hcopy"><span class="k">Water, tea and coffee</span><h1 class="h1"><span><i>Stay cool,</i></span><span><i>Goa style</i></span></h1><a class="btn" href="#/shop?c=drinks">Shop drinks</a></div></div>
       <div class="hdots"><button class="on" aria-label="Slide 1"></button><button aria-label="Slide 2"></button><button aria-label="Slide 3"></button><button aria-label="Slide 4"></button></div>
     </section>
 
     <section class="tonight rv">
-      <div class="top"><div><span class="livecount"><i></i><b>${goingOut.toLocaleString('en-IN')}</b> people going out this week</span><h2 class="h1" style="margin-top:10px">Tonight<br><span class="gtext">in Goa</span></h2></div><a class="btn sm" href="#/nights">See all</a></div>
-      <div class="rail" style="--cw:68%">${tonight.map(ecard).join('')}</div>
+      <div class="top"><h2 class="h1 fit">What’s on</h2><a class="btn sm" href="#/nights">See all</a></div>
+      <div class="rail" style="--cw:82%">${tonight.map(ecard).join('')}</div>
     </section>
 
-    <section class="sec lg">${sh('Shop by category', 'Goa, bottled, brewed and packed', ['Shop all', '#/shop'])}
+    <section class="sec lg">${sh('', 'Shop by category', ['See all', '#/shop'])}
       <div class="cats">${D.cats.map((c) => `<a class="cat" href="#/shop?c=${c.to || c.id}"><div class="c"><img src="${pimg(c.img)}" alt="" loading="lazy"></div>${c.name}</a>`).join('')}</div></section>
 
-    <section class="sec lg">${sh('Most loved', 'Bestsellers', ['See all', '#/shop'])}
+    <section class="sec lg">${sh('', 'Bestsellers', ['See all', '#/shop'])}
       ${rail(best.map(pcard).join(''), '')}</section>
 
     <section class="sec lg"><div class="promo">
       <a class="pbox rv" href="#/shop/p/perfume"><video src="${vid('night-perfume')}" poster="${pimg('night-perfume')}" muted playsinline loop autoplay preload="metadata"></video>
-        <div><span class="k">Night Lover eau de parfum</span><h3 class="h1">Smell like<br>the night out</h3><p>Warm, a little sweet and made for long evenings by the sea. ₹500 for 50 ml.</p><span class="btn">Shop now</span></div></a>
+        <div><span class="k">Night Lover perfume</span><h3 class="h1 fit">Made for<br>nights out</h3><p>Warm and a little sweet. ₹500 for 50 ml.</p><span class="btn">Shop now</span></div></a>
       <a class="pbox rv" href="#/shop?c=snacks"><video src="${vid('orchard-cashews')}" poster="${pimg('orchard-cashews')}" muted playsinline loop autoplay preload="metadata"></video>
-        <div><span class="k">From the orchards</span><h3 class="h1">Cashew,<br>done properly</h3><span class="btn">Explore</span></div></a>
+        <div><span class="k">Goan cashews</span><h3 class="h1 fit">Roasted<br>in Goa</h3><span class="btn">Shop cashews</span></div></a>
     </div></section>
 
-    <section class="sec lg"><div class="pband rv"><div><span class="k">For clubs, bars & promoters</span><h3 class="h1">Sell your nights<br>on Goahh!</h3><p>List your events, sell tickets, tables and guest lists, and reach the people who love Goa most.</p></div><a class="btn glow" href="#/partner">Partner with us ${ic(I.arrow, 'sm')}</a></div></section>
+    <section class="sec lg"><div class="pband rv"><div><span class="k">For clubs and bars</span><h3 class="h1 fit">Sell your tickets<br>on Goahh!</h3><p>Put your events in front of people planning a night out in Goa.</p></div><a class="btn glow" href="#/partner">Find out more</a></div></section>
 
-    <section class="sec lg">${sh('Goa, as you live it', 'Seen on the gram')}
+    <section class="sec lg">${sh('', 'Shared by our customers')}
       ${rail(reels.map(([v, h]) => `<div class="reel"><video data-src="${vid(v)}" poster="${pimg(v)}" muted playsinline loop preload="none"></video><span class="h">${h}</span></div>`).join(''), 'reels')}</section>
 
     <section class="sec lg"><div class="trust">
-      <div>${ic(I.truck)}<span>Free shipping<small>On orders over ₹999</small></span></div>
-      <div>${ic(I.cash)}<span>Cash on delivery<small>Pay when it arrives</small></span></div>
+      <div>${ic(I.truck)}<span>Free shipping<small>Over ₹999</small></span></div>
+      <div>${ic(I.cash)}<span>Pay on delivery<small>Cash or UPI</small></span></div>
       <div>${ic(I.leaf)}<span>Made in Goa<small>Small batches</small></span></div>
-      <div>${ic(I.ticket)}<span>Instant e-tickets<small>QR entry at the door</small></span></div>
+      <div>${ic(I.ticket)}<span>Phone tickets<small>No printing</small></span></div>
     </div></section>
     ${footer()}`;
   }
@@ -241,72 +238,54 @@
     if (qs.d !== undefined) NS.d = qs.d;
     if (qs.g !== undefined) NS.g = qs.g || null;
     const feat = upcoming().filter((e) => e.featured);
-    const trend = [...upcoming()].sort((a, b) => b.sold * b.going - a.sold * a.going).slice(0, 6);
+    const trend = [...upcoming()].sort((a, b) => b.sold * b.going - a.sold * a.going).slice(0, 5);
     const days = [];
-    for (let n = 0; n < 14; n++) { const d = new Date(); d.setDate(d.getDate() + n); days.push(d); }
-    const hasEv = (d) => upcoming().some((e) => dayDiff(e.start) === dayDiff(d));
-    const weekGoing = upcoming().filter((e) => dayDiff(e.start) <= 7).reduce((a, e) => a + e.going, 0);
-    const tick = upcoming().slice(0, 8).map((e) => `<span>${e.sold > 0.85 ? '<em>Almost gone</em>' : e.sold > 0.6 ? '<em class="p">Selling fast</em>' : '<em>On sale</em>'} ${esc(e.title)} · ${V(e.venue).area}</span>`).join('');
-    const vibeImg = { techno: 'lasers-pink', house: 'dj-decks', psy: 'lasers-green', bolly: 'stage-blue', hiphop: 'hands-red', beach: 'pool-party', sunset: 'beach-sunset', live: 'lounge', disco: 'disco-ball', cocktails: 'cocktail-neon' };
+    for (let n = 0; n < 10; n++) { const d = new Date(); d.setDate(d.getDate() + n); days.push(d); }
     return `
     <section class="wrap nhead">
-      <div class="row"><label class="loc">${ic(I.pin, 'sm')}<select id="area" aria-label="Area">${D.areas.map((a) => `<option${a === NS.area ? ' selected' : ''}>${a}</option>`).join('')}</select>${ic('<path d="M6 9l6 6 6-6"/>', 'sm')}</label>
-      <span class="livecount"><i></i><b>${weekGoing.toLocaleString('en-IN')}</b>&nbsp;going this week</span></div>
-      <h1 class="h1">Goa<br><span class="o">after</span> <span class="gtext">dark</span></h1>
-      <p>Clubs, beach parties, sunset sessions and rooftop bars. Instant e-tickets, QR entry, no queues at the box office.</p>
-      <label class="search">${ic('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', 'sm')}<input id="nq" type="search" placeholder="Search events, clubs, artists" value="${esc(NS.q)}" autocomplete="off"></label>
+      <label class="loc">${ic(I.pin, 'sm')}<select id="area" aria-label="Area">${D.areas.map((a) => `<option${a === NS.area ? ' selected' : ''}>${a}</option>`).join('')}</select>${ic('<path d="M6 9l6 6 6-6"/>', 'sm')}</label>
+      <h1 class="h1 fit">Goa<br><span class="gtext">after dark</span></h1>
+      <p>Parties, clubs and sunset shows across Goa. Book in a minute and show your ticket on your phone at the door.</p>
+      <label class="search">${ic('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', 'sm')}<input id="nq" type="search" placeholder="Search events or places" value="${esc(NS.q)}" autocomplete="off"></label>
       <div class="days" id="days">
-        <button class="day wide${NS.d === 'all' ? ' on' : ''}" data-d="all">All dates</button>
-        <button class="day wide${NS.d === 'wk' ? ' on' : ''}" data-d="wk">This weekend</button>
-        ${days.map((d, n) => `<button class="day${NS.d === String(n) ? ' on' : ''}" data-d="${n}"><small>${n === 0 ? 'Today' : DAYS[d.getDay()]}</small><b>${d.getDate()}</b>${hasEv(d) ? '<span class="dt"></span>' : ''}</button>`).join('')}
+        <button class="day wide${NS.d === 'all' ? ' on' : ''}" data-d="all">Any day</button>
+        <button class="day wide${NS.d === 'wk' ? ' on' : ''}" data-d="wk">Weekend</button>
+        ${days.map((d, n) => `<button class="day${NS.d === String(n) ? ' on' : ''}" data-d="${n}"><small>${n === 0 ? 'Today' : DAYS[d.getDay()]}</small><b>${d.getDate()}</b></button>`).join('')}
       </div>
-      <div class="vibes" id="vibes"><button class="chip${!NS.g ? ' on' : ''}" data-g="">All vibes</button>${D.genres.map((g) => `<button class="chip${NS.g === g.id ? ' on' : ''}" data-g="${g.id}" style="--c:${g.c}"><i></i>${g.name}</button>`).join('')}</div>
+      <div class="vibes" id="vibes"><button class="chip${!NS.g ? ' on' : ''}" data-g="">All music</button>${D.genres.map((g) => `<button class="chip${NS.g === g.id ? ' on' : ''}" data-g="${g.id}">${g.name}</button>`).join('')}</div>
     </section>
 
     <section class="feat" id="feat">
       <div class="ftrack" id="ftrack">${feat.map((e) => {
         const v = V(e.venue); return `<a class="fcard" href="#/nights/e/${e.id}"><img src="${nimg(e.img)}" alt="" ${feat[0] === e ? '' : 'loading="lazy"'}>
-        <div class="tags">${isLive(e) ? '<span class="tag live">Live now</span>' : ''}${e.hot ? `<span class="tag hot">${ic(I.fire, 'sm')}${Math.round(e.sold * 100)}% sold</span>` : '<span class="tag">Featured</span>'}${e.genres.map((g) => `<span class="tag">${G(g).name}</span>`).join('')}</div>
-        <div class="body"><span class="k" style="color:rgba(255,255,255,.75)">${dlabel(e.start)} · ${tm(e.start)}</span><h2 class="h1">${esc(e.title)}</h2>
-        <div class="meta"><span>${ic(I.pin, 'sm')}${esc(v.name)}, ${v.area}</span><span>${ic(I.music, 'sm')}${e.lineup.map((a) => A(a).name).slice(0, 2).join(', ')}</span></div>
-        ${isLive(e) ? '' : `<div class="cd" data-cd="${+e.start}"></div>`}
-        <div class="cta"><div class="from">Tickets from<b>${inr(e.from)}</b></div><span class="btn glow">Get tickets ${ic(I.arrow, 'sm')}</span></div></div></a>`;
+        <div class="body">${isLive(e) ? '<span class="tag live">On now</span>' : `<span class="tag">${dlabel(e.start)}, ${tm(e.start)}</span>`}<h2 class="h1 fit">${esc(e.title)}</h2>
+        <p class="meta">${esc(v.name)}, ${v.area}</p>
+        <div class="cta"><div class="from">From<b>${inr(e.from)}</b></div><span class="btn glow">Get tickets</span></div></div></a>`;
       }).join('')}</div>
       <div class="fdots" id="fdots">${feat.map((_, n) => `<i${n ? '' : ' class="on"'}></i>`).join('')}</div>
     </section>
 
     <section class="sec lg" id="results">
-      <div class="sh wrap"><div><span class="k" id="rk"></span><h2 class="h2" id="rt"></h2></div><button class="more" id="clear" hidden>Clear filters</button></div>
+      <div class="sh wrap"><div><h2 class="h2" id="rt"></h2><span class="mut" id="rk" style="font-size:13px"></span></div><button class="more" id="clear" hidden>Clear</button></div>
       <div class="wrap"><div class="egrid" id="egrid"></div></div>
     </section>
 
-    <div class="ticker" aria-hidden="true"><div>${tick}${tick}</div></div>
+    <section class="sec lg">${sh('', 'Popular this week')}
+      <div class="wrap"><div class="ranks">${trend.map((e, n) => `<a class="rank" href="#/nights/e/${e.id}"><span class="n">${n + 1}</span><div class="th"><img src="${nimg(e.img, true)}" alt="" loading="lazy"></div><div><h4>${esc(e.title)}</h4><p>${dlabel(e.start)}, ${V(e.venue).area}</p></div><div class="pr">${inr(e.from)}</div></a>`).join('')}</div></div></section>
 
-    <section class="sec lg wrap"><div class="proof rv">${avs(6)}<p><b>Priya, Rohan and 1,240 others</b> booked a night out on Goahh! this week.</p></div></section>
-
-    <section class="sec">${sh('Trending', 'Hottest tickets right now')}
-      <div class="wrap"><div class="ranks">${trend.map((e, n) => `<a class="rank rv" href="#/nights/e/${e.id}"><span class="n">${n + 1}</span><div class="th"><img src="${nimg(e.img, true)}" alt="" loading="lazy"></div><div><h4>${esc(e.title)}</h4><p>${dlabel(e.start)} · ${V(e.venue).area}</p><span class="up">${ic('<path d="M4 17l6-6 4 4 6-7M14 8h6v6"/>', 'sm')}${Math.round(e.sold * 100)}% sold</span></div><div class="pr">${inr(e.from)}<small>onwards</small></div></a>`).join('')}</div></div></section>
-
-    <section class="sec lg">${sh('Where to go', 'Clubs & venues', null)}
+    <section class="sec lg">${sh('', 'Places to go')}
       ${rail(D.venues.map(vcard).join(''))}</section>
 
-    <section class="sec lg">${sh('Pick a vibe', 'What are you in the mood for?')}
-      <div class="wrap"><div class="vtiles">${D.genres.map((g) => `<a class="vtile" href="#/nights?g=${g.id}" style="--c:${g.c}"><img src="${nimg(vibeImg[g.id], true)}" alt="" loading="lazy">${g.name}<small>${upcoming().filter((e) => e.genres.includes(g.id)).length} events</small></a>`).join('')}</div></div></section>
-
-    <section class="sec lg">${sh('On the decks', 'Artists playing Goa this month')}
-      ${rail(D.artists.map((a) => `<a class="art" href="#/nights?q=${encodeURIComponent(a.name)}" data-q="${esc(a.name)}"><div class="ring"><img src="${nimg(a.img, true)}" alt="" loading="lazy"></div>${esc(a.name)}<small>${a.g}</small></a>`).join(''), 'arts')}</section>
-
-    <section class="sec lg wrap"><div class="pcta rv"><div><span class="k" style="color:var(--lime)">Run a club, bar or party?</span><h3 class="h1">Sell out<br>your <span class="gtext">nights</span></h3><p>List events in minutes, sell tickets, tables and guest lists, scan QR codes at the door and get paid fast. Plus a launch push to the Goahh! community.</p><a class="btn glow" href="#/partner">List your venue ${ic(I.arrow, 'sm')}</a></div>
-      <div class="pstats"><div><b>0</b><small>setup cost</small></div><div><b>48h</b><small>to go live</small></div><div><b>QR</b><small>door scanning</small></div></div></div></section>
+    <section class="sec lg wrap"><div class="pcta"><div><h3 class="h1 fit">Own a club or bar?</h3><p>Sell tickets for your events on Goahh! and let guests show their ticket on their phone at the door.</p><a class="btn glow" href="#/partner">Find out more</a></div></div></section>
     ${footer()}`;
   }
   function renderResults() {
     const list = filtered();
-    const dl = NS.d === 'all' ? 'All upcoming' : NS.d === 'wk' ? 'This weekend' : NS.d === '0' ? 'Tonight' : NS.d === '1' ? 'Tomorrow' : dlabel((() => { const d = new Date(); d.setDate(d.getDate() + Number(NS.d)); return d; })());
-    $('#rk').textContent = list.length + (list.length === 1 ? ' event' : ' events') + (NS.area !== 'All Goa' ? ' in ' + NS.area : '');
-    $('#rt').textContent = dl + (NS.g ? ' · ' + G(NS.g).name : '') + (NS.q ? ' · “' + NS.q + '”' : '');
+    const dl = NS.d === 'all' ? 'All events' : NS.d === 'wk' ? 'This weekend' : NS.d === '0' ? 'Tonight' : NS.d === '1' ? 'Tomorrow' : dlabel((() => { const d = new Date(); d.setDate(d.getDate() + Number(NS.d)); return d; })());
+    $('#rk').textContent = list.length + (list.length === 1 ? ' event' : ' events') + (NS.area !== 'All Goa' ? ' in ' + NS.area : '') + (NS.g ? ', ' + G(NS.g).name : '') + (NS.q ? ', “' + NS.q + '”' : '');
+    $('#rt').textContent = dl;
     $('#clear').hidden = !(NS.d !== 'all' || NS.g || NS.area !== 'All Goa' || NS.q);
-    $('#egrid').innerHTML = list.length ? list.map(ecard).join('') : `<div class="empty" style="grid-column:1/-1"><b>Nothing matches yet</b>Try another date or vibe. New nights are added every day.</div>`;
+    $('#egrid').innerHTML = list.length ? list.map(ecard).join('') : `<div class="empty" style="grid-column:1/-1"><b>Nothing found</b>Try another day or type of music.</div>`;
   }
   function mountNights(qs) {
     if (qs.q) { NS.q = qs.q; $('#nq').value = qs.q; }
@@ -317,7 +296,6 @@
     $('#area').onchange = (e) => { NS.area = e.target.value; renderResults(); };
     let qt; $('#nq').oninput = (e) => { clearTimeout(qt); qt = setTimeout(() => { NS.q = e.target.value; renderResults(); }, 120); };
     $('#clear').onclick = () => { NS.d = 'all'; NS.g = null; NS.area = 'All Goa'; NS.q = ''; go('#/nights', true); };
-    $$('.art[data-q]').forEach((a) => a.onclick = (e) => { e.preventDefault(); NS.q = a.dataset.q; $('#nq').value = NS.q; renderResults(); scrollResults(true); });
     if (qs.g || qs.d || qs.q) setTimeout(() => scrollResults(true), 300);
     // featured carousel
     const tr = $('#ftrack'), dots = $$('#fdots i'), cards = $$('.fcard', tr);
@@ -346,47 +324,45 @@
     const more = upcoming().filter((x) => x.id !== e.id && (x.venue === e.venue || x.genres.some((g) => e.genres.includes(g)))).slice(0, 8);
     const gal = [v.img, ...D.venues.filter((x) => x.id !== v.id).slice(0, 2).map((x) => x.img)];
     let lt = new Date(e.start);
-    const slots = e.lineup.map((a, n) => { const s = new Date(lt); lt = new Date(lt.getTime() + 2 * 36e5); return [A(a), tm(s)]; }).reverse();
+    const slots = e.lineup.map((a, n) => { const s = new Date(lt); lt = new Date(lt.getTime() + 2 * 36e5); return [A(a), tm(s)]; });
     return `
     <section class="ehero"><img src="${nimg(e.img)}" alt="" id="eimg">
       <div class="acts2"><button class="glass" data-share aria-label="Share">${ic(I.share, 'sm')}</button><button class="glass${sv ? ' on' : ''}" data-save="${e.id}" aria-label="Save">${ic(I.heart, 'sm')}</button></div>
-      <div class="body"><div style="display:flex;gap:6px;flex-wrap:wrap">${isLive(e) ? '<span class="tag live">Live now</span>' : ''}${e.hot ? `<span class="tag hot">${ic(I.fire, 'sm')}Almost gone</span>` : ''}${e.genres.map((g) => `<span class="tag">${G(g).name}</span>`).join('')}<span class="tag">${e.age}+</span></div>
-      <h1 class="h1">${esc(e.title)}</h1><p class="sub">${esc(e.sub)}</p></div></section>
+      <div class="body"><div style="display:flex;gap:6px;flex-wrap:wrap">${isLive(e) ? '<span class="tag live">On now</span>' : ''}${e.genres.slice(0, 2).map((g) => `<span class="tag">${G(g).name}</span>`).join('')}</div>
+      <h1 class="h1 fit">${esc(e.title)}</h1><p class="sub">${esc(e.sub)}</p></div></section>
 
     <div class="wrap elay">
       <div style="display:grid;gap:30px">
         <div class="facts">
           <div class="fact"><span class="ib">${ic(I.cal, 'sm')}</span><div><b>${dlabel(e.start)}</b><small>${DAYS[e.start.getDay()]}, ${e.start.getDate()} ${MON[e.start.getMonth()]}</small></div></div>
-          <div class="fact"><span class="ib">${ic(I.clock, 'sm')}</span><div><b>${tm(e.start)}</b><small>till ${tm(endOf(e))}</small></div></div>
+          <div class="fact"><span class="ib">${ic(I.clock, 'sm')}</span><div><b>${tm(e.start)}</b><small>Till ${tm(endOf(e))}</small></div></div>
           <a class="fact" href="#/nights/v/${v.id}"><span class="ib">${ic(I.pin, 'sm')}</span><div><b>${esc(v.name)}</b><small>${v.area}, Goa</small></div></a>
-          <div class="fact"><span class="ib">${ic(I.id, 'sm')}</span><div><b>${e.age}+ only</b><small>Photo ID at entry</small></div></div>
+          <div class="fact"><span class="ib">${ic(I.id, 'sm')}</span><div><b>${e.age}+ only</b><small>Bring photo ID</small></div></div>
         </div>
-        <div class="hype"><div class="row"><span>${ic(I.fire, 'sm')} ${Math.round(e.sold * 100)}% sold</span><em>${left} tickets left</em></div><div class="bar"><i style="width:${Math.round(e.sold * 100)}%"></i></div>
-          <div style="display:flex;align-items:center;gap:10px;margin-top:12px">${avs(5)}<p style="margin:0"><b style="color:var(--ink)">${e.going.toLocaleString('en-IN')}</b> people are going</p></div>
-          ${isLive(e) ? '' : `<div class="cd" data-cd="${+e.start}" style="margin-top:14px"></div>`}</div>
+        ${isLive(e) ? '' : `<div class="hype"><div class="row"><span>Starts in</span>${left < 60 ? `<em>Only ${left} tickets left</em>` : ''}</div><div class="cd" data-cd="${+e.start}"></div></div>`}
         <div><h2 class="h2" style="margin-bottom:10px">About</h2><p class="prose">${esc(e.about)}</p></div>
         <div><h2 class="h2" style="margin-bottom:12px">Lineup</h2><div class="lineup">${slots.map(([a, t]) => `<div class="lu"><img src="${nimg(a.img, true)}" alt="" loading="lazy"><div><b>${esc(a.name)}</b><small>${a.g}</small></div><span class="t">${t}</span></div>`).join('')}</div></div>
         <div><h2 class="h2" style="margin-bottom:12px">Good to know</h2><ul class="rules">
-          <li>${ic(I.id, 'sm')}${e.age}+ with valid photo ID</li><li>${ic(I.shirt, 'sm')}Smart casual, no flip flops</li>
-          <li>${ic(I.scan, 'sm')}QR e-ticket on your phone</li><li>${ic(I.glass, 'sm')}Cashless bar inside</li></ul></div>
+          <li>${ic(I.id, 'sm')}Bring a photo ID</li><li>${ic(I.shirt, 'sm')}No flip flops</li>
+          <li>${ic(I.scan, 'sm')}Ticket on your phone</li><li>${ic(I.glass, 'sm')}Card or UPI at the bar</li></ul></div>
         <div><h2 class="h2" style="margin-bottom:12px">Venue</h2>
           <div class="map">${mapSvg()}<div class="pin"><b>${esc(v.name)}</b><i></i></div></div>
-          <a class="lu" href="#/nights/v/${v.id}" style="margin-top:10px"><img src="${nimg(v.img, true)}" alt=""><div><b>${esc(v.name)}</b><small>${v.type} · ${v.area} · ${ic(I.star, 'sm fill')} ${v.rating}</small></div><span class="t">${ic(I.chev, 'sm')}</span></a></div>
+          <a class="lu" href="#/nights/v/${v.id}" style="margin-top:10px"><img src="${nimg(v.img, true)}" alt=""><div><b>${esc(v.name)}</b><small>${v.type}, ${v.area}</small></div><span class="t">${ic(I.chev, 'sm')}</span></a></div>
       </div>
-      <aside class="book" id="tickets"><h3>Tickets</h3><p class="mut" style="margin:0;font-size:13px">Prices include taxes. Cover charges are redeemable at the bar.</p>
+      <aside class="book" id="tickets"><h3>Tickets</h3><p class="mut" style="margin:0;font-size:13px">Prices include taxes.</p>
         <div class="tiers" id="tiers">${e.tiers.map(tierRow).join('')}</div>
-        <div class="tot"><div><small id="tcount">No tickets selected</small><b id="ttot">₹0</b></div></div>
-        <button class="btn glow block" id="bookBtn" disabled>Select tickets</button>
-        <div class="secure">${ic(I.lock, 'sm')} Secure checkout · Instant QR e-ticket</div></aside>
+        <div class="tot"><div><small id="tcount">No tickets chosen</small><b id="ttot">₹0</b></div></div>
+        <button class="btn glow block" id="bookBtn" disabled>Choose tickets</button>
+        <div class="secure">${ic(I.lock, 'sm')} Safe payment. Ticket sent to your phone.</div></aside>
     </div>
-    <section class="sec lg">${sh('Inside', 'Gallery')}${rail(gal.map((g) => `<img src="${nimg(g, true)}" alt="" loading="lazy">`).join(''), 'gal')}</section>
-    ${more.length ? `<section class="sec lg">${sh('More like this', 'You might also like', ['All events', '#/nights'])}${rail(more.map(ecard).join(''))}</section>` : ''}
+    <section class="sec lg">${sh('', 'Photos')}${rail(gal.map((g) => `<img src="${nimg(g, true)}" alt="" loading="lazy">`).join(''), 'gal')}</section>
+    ${more.length ? `<section class="sec lg">${sh('', 'You might also like')}${rail(more.map(ecard).join(''))}</section>` : ''}
     <div style="height:40px"></div>
-    <div class="buybar" id="buybar"><div class="l"><small id="bcount">from ${inr(e.from)}</small><b id="btot">Pick your tickets</b></div><button class="btn glow" id="bbBtn">Get tickets</button></div>`;
+    <div class="buybar" id="buybar"><div class="l"><small id="bcount">Tickets from</small><b id="btot">${inr(e.from)}</b></div><button class="btn glow" id="bbBtn">Get tickets</button></div>`;
   }
   function tierRow(t) {
     const out = t.left <= 0, q = sel[t.id] || 0;
-    return `<div class="tier${out ? ' out' : ''}${q ? ' sel' : ''}" data-tier="${t.id}"><div><b>${esc(t.name)}</b><small>${esc(t.desc)}</small><div class="p">${out ? 'Sold out' : inr(t.price)}</div>${!out && t.left < 20 ? `<div class="few">Only ${t.left} left</div>` : ''}</div>
+    return `<div class="tier${out ? ' out' : ''}${q ? ' sel' : ''}" data-tier="${t.id}"><div><b>${esc(t.name)}</b><small>${esc(t.desc)}</small><div class="p">${out ? 'Sold out' : inr(t.price)}</div>${!out && t.left < 20 ? `<div class="few">${t.left} left</div>` : ''}</div>
       ${out ? '' : q ? `<div class="step"><button data-dq="-1" aria-label="Fewer">−</button><span>${q}</span><button data-dq="1" aria-label="More" ${q >= Math.min(10, t.left) ? 'disabled' : ''}>+</button></div>` : `<button class="addbtn" data-dq="1">Add</button>`}</div>`;
   }
   function mountEvent(id) {
@@ -395,12 +371,12 @@
       $('#tiers').innerHTML = e.tiers.map(tierRow).join('');
       const n = Object.values(sel).reduce((a, b) => a + b, 0);
       const tot = e.tiers.reduce((a, t) => a + (sel[t.id] || 0) * t.price, 0);
-      $('#tcount').textContent = n ? n + (n > 1 ? ' tickets' : ' ticket') : 'No tickets selected';
+      $('#tcount').textContent = n ? n + (n > 1 ? ' tickets' : ' ticket') : 'No tickets chosen';
       $('#ttot').textContent = '₹' + tot.toLocaleString('en-IN');
-      const bb = $('#bookBtn'); bb.disabled = !n; bb.textContent = n ? (tot ? 'Book now · ' + inr(tot) : 'Reserve free') : 'Select tickets';
-      $('#bcount').textContent = n ? n + (n > 1 ? ' tickets' : ' ticket') : 'from ' + inr(e.from);
-      $('#btot').textContent = n ? '₹' + tot.toLocaleString('en-IN') : 'Pick your tickets';
-      $('#bbBtn').textContent = n ? (tot ? 'Book now' : 'Reserve') : 'Get tickets';
+      const bb = $('#bookBtn'); bb.disabled = !n; bb.textContent = n ? (tot ? 'Book for ' + inr(tot) : 'Book for free') : 'Choose tickets';
+      $('#bcount').textContent = n ? n + (n > 1 ? ' tickets' : ' ticket') : 'Tickets from';
+      $('#btot').textContent = n ? '₹' + tot.toLocaleString('en-IN') : inr(e.from);
+      $('#bbBtn').textContent = n ? 'Book now' : 'Get tickets';
     };
     $('#tiers').onclick = (ev) => {
       const b = ev.target.closest('[data-dq]'); if (!b) return;
@@ -437,25 +413,25 @@
       title: 'Checkout', theme: 'night',
       body: `<div class="lu" style="margin-bottom:16px"><img src="${nimg(e.img, true)}" alt=""><div><b>${esc(e.title)}</b><small>${dlabel(e.start)} · ${tm(e.start)} · ${V(e.venue).name}</small></div></div>
         ${lines.map((l) => `<div class="sumrow"><span>${l.q} × ${esc(l.t.name)}</span><span>${inr(l.q * l.t.price)}</span></div>`).join('')}
-        <div class="sumrow mut"><span>Booking fee</span><span>${inr(fee)}</span></div>
+        <div class="sumrow mut"><span>Service fee</span><span>${inr(fee)}</span></div>
         <div class="sumrow t"><span>Total</span><span>${'₹' + total.toLocaleString('en-IN')}</span></div>
         <h4 style="margin:22px 0 12px">Your details</h4>
-        <label class="field"><span>Full name (as on ID)</span><input id="cn" autocomplete="name" required><em class="em">Please enter your name</em></label>
+        <label class="field"><span>Full name</span><input id="cn" autocomplete="name" required><em class="em">Please enter your name</em></label>
         <div class="row2"><label class="field"><span>Mobile</span><input id="cp" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91" required><em class="em">Enter a valid number</em></label>
         <label class="field"><span>Email</span><input id="ce" type="email" autocomplete="email" required><em class="em">Enter a valid email</em></label></div>
-        ${total ? `<h4 style="margin:10px 0 10px">Pay with</h4><div class="pay">
-          <label><input type="radio" name="pm" value="UPI" checked>UPI<small>GPay, PhonePe, Paytm</small></label>
-          <label><input type="radio" name="pm" value="Card">Credit or debit card<small>Visa, Mastercard, RuPay</small></label>
-          <label><input type="radio" name="pm" value="Netbanking">Netbanking</label></div>` : ''}
-        <p class="mut" style="font-size:12px;margin:6px 0 0">Prototype checkout. No payment is taken and no data leaves this device.</p>`,
-      foot: `<button class="btn glow block" id="payBtn">${total ? 'Pay ₹' + total.toLocaleString('en-IN') : 'Reserve ' + n + (n > 1 ? ' spots' : ' spot')}</button>`
+        ${total ? `<h4 style="margin:10px 0 10px">Pay by</h4><div class="pay">
+          <label><input type="radio" name="pm" value="UPI" checked>UPI<small>GPay, PhonePe</small></label>
+          <label><input type="radio" name="pm" value="Card">Card</label>
+          <label><input type="radio" name="pm" value="Netbanking">Net banking</label></div>` : ''}
+        <p class="mut" style="font-size:12px;margin:6px 0 0">This is a demo. No money is taken.</p>`,
+      foot: `<button class="btn glow block" id="payBtn">${total ? 'Pay ₹' + total.toLocaleString('en-IN') : 'Confirm booking'}</button>`
     });
     $('#payBtn').onclick = () => {
       const f = { n: $('#cn'), p: $('#cp'), e: $('#ce') };
       const ok = { n: f.n.value.trim().length > 1, p: f.p.value.replace(/\D/g, '').length >= 10, e: /.+@.+\..+/.test(f.e.value) };
       Object.keys(f).forEach((k) => f[k].parentElement.classList.toggle('err', !ok[k]));
       if (!ok.n || !ok.p || !ok.e) return;
-      $('#sheetBody').innerHTML = `<div class="proc"><div class="spin"></div><b>${total ? 'Confirming payment' : 'Reserving your spot'}</b><span class="mut" style="font-size:13px">Don’t close this screen</span></div>`;
+      $('#sheetBody').innerHTML = `<div class="proc"><div class="spin"></div><b>${total ? 'Confirming payment' : 'Confirming booking'}</b><span class="mut" style="font-size:13px">Please wait</span></div>`;
       $('#sheetFoot').innerHTML = '';
       setTimeout(() => {
         const ref = 'GH' + Math.random().toString(36).slice(2, 8).toUpperCase();
@@ -463,7 +439,7 @@
         tickets.unshift(t); saveTix();
         sel = {};
         $('#sheetTitle').textContent = '';
-        $('#sheetBody').innerHTML = `<div class="proc" style="padding-top:10px"><div class="okmark">${ic(I.check)}</div><h3 class="h1" style="font-size:40px;margin:6px 0 0">You’re<br><span class="gtext">going!</span></h3><p class="mut" style="margin:0">Your e-ticket is saved in Tickets. Show the QR code at the door.</p></div>${tixCard(t)}`;
+        $('#sheetBody').innerHTML = `<div class="proc" style="padding-top:10px"><div class="okmark">${ic(I.check)}</div><h3 class="h1" style="font-size:40px;margin:6px 0 0">You’re<br><span class="gtext">going!</span></h3><p class="mut" style="margin:0">Your ticket is saved in Tickets. Show it on your phone at the door.</p></div>${tixCard(t)}`;
         $('#sheetFoot').innerHTML = `<div class="row2"><button class="btn ghost" id="icsBtn">${ic(I.cal, 'sm')} Add to calendar</button><a class="btn glow" href="#/tickets/${ref}" data-close>View ticket</a></div>`;
         $('#icsBtn').onclick = () => ics(e);
         confetti();
@@ -488,7 +464,7 @@
     const v = V(e.venue);
     const inner = `<div class="top"><img src="${nimg(e.img, true)}" alt=""><span class="tag" style="align-self:flex-start">${t.lines.map((l) => l.q + ' × ' + l.name).join(', ')}</span><h3>${esc(e.title)}</h3></div>
       <div class="perf"><i></i></div>
-      <div class="bot"><div class="kv"><div><small>Date</small><b>${dlabel(e.start)}</b></div><div><small>Doors</small><b>${tm(e.start)}</b></div><div><small>Venue</small><b>${esc(v.name)}</b></div><div><small>Booking</small><b>${t.ref}</b></div></div><div class="qr">${qr(t.ref)}</div></div>`;
+      <div class="bot"><div class="kv"><div><small>Date</small><b>${dlabel(e.start)}</b></div><div><small>Time</small><b>${tm(e.start)}</b></div><div><small>Place</small><b>${esc(v.name)}</b></div><div><small>Booking ID</small><b>${t.ref}</b></div></div><div class="qr">${qr(t.ref)}</div></div>`;
     return link ? `<a class="tix rv" href="#/tickets/${t.ref}">${inner}</a>` : `<div class="tix" style="margin-top:18px">${inner}</div>`;
   }
   let tixTab = 'up';
@@ -496,22 +472,22 @@
     const up = tickets.filter((t) => t.start > Date.now() - 864e5 && E(t.eventId));
     const past = tickets.filter((t) => t.start <= Date.now() - 864e5 && E(t.eventId));
     const list = tixTab === 'up' ? up : past;
-    return `<section class="wrap phead"><span class="k">Your wallet</span><h1 class="h1">My <span class="gtext">tickets</span></h1></section>
+    return `<section class="wrap phead"><h1 class="h1 fit">My <span class="gtext">tickets</span></h1></section>
     <section class="wrap sec"><div class="ptabs" id="ttabs"><button data-t="up" class="${tixTab === 'up' ? 'on' : ''}">Upcoming (${up.length})</button><button data-t="past" class="${tixTab === 'past' ? 'on' : ''}">Past (${past.length})</button></div>
-    ${list.length ? `<div class="tixgrid">${list.map((t) => tixCard(t, true)).join('')}</div>` : `<div class="empty" style="padding:56px 20px"><div class="okmark" style="margin:0 auto 18px;animation:none">${ic(I.ticket)}</div><b>${tixTab === 'up' ? 'No plans yet?' : 'No past nights'}</b>${tixTab === 'up' ? 'Book a night out and your QR e-ticket lands here instantly.' : 'Nights you’ve been to will show up here.'}<div style="margin-top:20px"><a class="btn glow" href="#/nights">Find a night out</a></div></div>`}
+    ${list.length ? `<div class="tixgrid">${list.map((t) => tixCard(t, true)).join('')}</div>` : `<div class="empty" style="padding:56px 20px"><div class="okmark" style="margin:0 auto 18px;animation:none">${ic(I.ticket)}</div><b>${tixTab === 'up' ? 'No tickets yet' : 'Nothing here yet'}</b>${tixTab === 'up' ? 'Tickets you book will show up here.' : 'Events you’ve been to will show up here.'}<div style="margin-top:20px"><a class="btn glow" href="#/nights">See what’s on</a></div></div>`}
     </section>
-    ${saved.length ? `<section class="sec lg">${sh('Saved', 'Nights you liked')}${rail(saved.map(E).filter((e) => e && !isPast(e)).map(ecard).join(''))}</section>` : ''}
+    ${saved.length ? `<section class="sec lg">${sh('', 'Saved events')}${rail(saved.map(E).filter((e) => e && !isPast(e)).map(ecard).join(''))}</section>` : ''}
     <div style="height:30px"></div>`;
   }
   function ticketPage(ref) {
     const t = tickets.find((x) => x.ref === ref); if (!t) return notFound();
     const e = E(t.eventId), v = V(e.venue);
     return `<section class="wrap" style="max-width:560px;margin:0 auto;padding-top:20px">
-      <div class="tix"><div class="top" style="height:220px"><img src="${nimg(e.img)}" alt=""><span class="tag" style="align-self:flex-start">${isLive(e) ? 'Happening now' : dlabel(e.start)}</span><h3 style="font-size:32px">${esc(e.title)}</h3></div>
+      <div class="tix"><div class="top" style="height:220px"><img src="${nimg(e.img)}" alt=""><span class="tag" style="align-self:flex-start">${isLive(e) ? 'On now' : dlabel(e.start)}</span><h3 style="font-size:32px">${esc(e.title)}</h3></div>
       <div class="perf"><i></i></div>
-      <div style="padding:8px 20px 4px;text-align:center"><div class="qr big">${qr(t.ref, 29)}</div><p style="margin:14px 0 2px;font-weight:800;letter-spacing:.2em">${t.ref}</p><p class="mut" style="margin:0;font-size:12.5px">Turn your brightness up at the door</p></div>
+      <div style="padding:8px 20px 4px;text-align:center"><div class="qr big">${qr(t.ref, 29)}</div><p style="margin:14px 0 2px;font-weight:800;letter-spacing:.2em">${t.ref}</p><p class="mut" style="margin:0;font-size:12.5px">Show this at the door</p></div>
       <div class="perf"><i></i></div>
-      <div class="bot" style="grid-template-columns:1fr"><div class="kv"><div><small>Name</small><b>${esc(t.holder)}</b></div><div><small>Tickets</small><b>${t.lines.map((l) => l.q + ' × ' + esc(l.name)).join(', ')}</b></div><div><small>Date</small><b>${DAYS[e.start.getDay()]}, ${e.start.getDate()} ${MON[e.start.getMonth()]}</b></div><div><small>Doors</small><b>${tm(e.start)}</b></div><div><small>Venue</small><b>${esc(v.name)}, ${v.area}</b></div><div><small>Paid</small><b>${t.total ? inr(t.total) : 'Free'}</b></div></div></div></div>
+      <div class="bot" style="grid-template-columns:1fr"><div class="kv"><div><small>Name</small><b>${esc(t.holder)}</b></div><div><small>Tickets</small><b>${t.lines.map((l) => l.q + ' × ' + esc(l.name)).join(', ')}</b></div><div><small>Date</small><b>${DAYS[e.start.getDay()]}, ${e.start.getDate()} ${MON[e.start.getMonth()]}</b></div><div><small>Time</small><b>${tm(e.start)}</b></div><div><small>Place</small><b>${esc(v.name)}, ${v.area}</b></div><div><small>Paid</small><b>${t.total ? inr(t.total) : 'Free'}</b></div></div></div></div>
       <div class="row2" style="margin-top:16px"><button class="btn ghost" id="icsBtn">${ic(I.cal, 'sm')} Calendar</button><a class="btn" href="#/nights/e/${e.id}">Event details</a></div>
     </section><div style="height:30px"></div>`;
   }
@@ -528,15 +504,15 @@
     const v = V(id); if (!v) return notFound();
     const evs = upcoming().filter((e) => e.venue === id);
     return `<section class="ehero vhero"><img src="${nimg(v.img)}" alt="" id="eimg">
-      <div class="body"><div style="display:flex;gap:6px;flex-wrap:wrap"><span class="tag">${v.type}</span><span class="tag">${v.area}</span><span class="tag">${ic(I.star, 'sm fill')} ${v.rating} · ${v.reviews.toLocaleString('en-IN')} reviews</span></div>
-      <h1 class="h1">${esc(v.name)}</h1><p class="sub">Capacity ${v.cap} · ${evs.length} upcoming ${evs.length === 1 ? 'night' : 'nights'}</p></div></section>
+      <div class="body"><span class="tag">${ic(I.star, 'sm fill')} ${v.rating} rating</span>
+      <h1 class="h1 fit">${esc(v.name)}</h1><p class="sub">${v.type}, ${v.area}</p></div></section>
     <div class="wrap" style="display:grid;gap:30px;padding-top:22px;max-width:1100px">
       <p class="prose">${esc(v.about)}</p>
       <div class="amen">${v.amen.map((a) => `<span class="chip">${ic(I.check, 'sm')}${a}</span>`).join('')}</div>
-      <div><h2 class="h2" style="margin-bottom:14px">Upcoming at ${esc(v.name)}</h2>${evs.length ? `<div class="egrid">${evs.map(ecard).join('')}</div>` : '<div class="empty"><b>Nothing listed right now</b>Check back soon.</div>'}</div>
-      <div><h2 class="h2" style="margin-bottom:12px">Find it</h2><div class="map">${mapSvg()}<div class="pin"><b>${esc(v.name)}</b><i></i></div></div></div>
+      <div><h2 class="h2" style="margin-bottom:14px">Coming up</h2>${evs.length ? `<div class="egrid">${evs.map(ecard).join('')}</div>` : '<div class="empty"><b>Nothing listed right now</b>Check back soon.</div>'}</div>
+      <div><h2 class="h2" style="margin-bottom:12px">Location</h2><div class="map">${mapSvg()}<div class="pin"><b>${esc(v.name)}</b><i></i></div></div></div>
     </div>
-    <section class="sec lg">${sh('Nearby', 'More places to go')}${rail(D.venues.filter((x) => x.id !== id).map(vcard).join(''))}</section><div style="height:40px"></div>`;
+    <section class="sec lg">${sh('', 'More places to go')}${rail(D.venues.filter((x) => x.id !== id).map(vcard).join(''))}</section><div style="height:40px"></div>`;
   }
   function mountVenue() {
     const img = $('#eimg'); if (!img) return;
@@ -548,13 +524,13 @@
   function shop(qs) {
     const c = qs.c || 'all';
     const list = c === 'all' ? D.products : D.products.filter((p) => p.cat === c);
-    const tabs = [['all', 'All'], ['snacks', 'Cashews'], ['drinks', 'Drinks & coffee'], ['fragrance', 'Fragrance'], ['apparel', 'Apparel']];
-    return `<section class="wrap phead"><span class="k">The Goahh! store</span><h1 class="h1">Goa, bottled<br>& packed</h1><p>Ten small things that carry the feeling home. Free shipping over ₹999.</p>
+    const tabs = [['all', 'All'], ['snacks', 'Cashews'], ['drinks', 'Drinks'], ['fragrance', 'Perfume'], ['apparel', 'T-shirts']];
+    return `<section class="wrap phead"><h1 class="h1 fit">Shop</h1><p>Made in Goa. Free shipping over ₹999.</p>
       <div class="stabs">${tabs.map(([id, n]) => `<a class="chip${c === id ? ' on' : ''}" href="#/shop${id === 'all' ? '' : '?c=' + id}">${n}</a>`).join('')}</div>
       <div class="pgrid">${list.map(pcard).join('')}</div></section>
       <section class="sec lg"><div class="promo">
-        <a class="pbox" href="#/nights"><img src="${nimg('beach-sparklers')}" alt="" loading="lazy"><div><span class="k">Goahh! Nights</span><h3 class="h1">Plans for<br>tonight?</h3><p>Book clubs, beach parties and sunset sessions across Goa.</p><span class="btn">Explore Nights</span></div></a>
-        <a class="pbox" href="#/shop/p/tee-chest"><img src="${pimg('ugc-tee')}" alt="" loading="lazy" style="object-position:50% 30%"><div><span class="k">Apparel</span><h3 class="h1">Wear the<br>coast</h3><span class="btn">Shop tees</span></div></a>
+        <a class="pbox" href="#/nights"><img src="${nimg('beach-sparklers')}" alt="" loading="lazy"><div><span class="k">Goahh! Nights</span><h3 class="h1 fit">Plans for<br>tonight?</h3><p>Book parties and clubs across Goa.</p><span class="btn">See what’s on</span></div></a>
+        <a class="pbox" href="#/shop/p/tee-chest"><img src="${pimg('ugc-tee')}" alt="" loading="lazy" style="object-position:50% 30%"><div><span class="k">T-shirts</span><h3 class="h1 fit">Wear<br>Goa</h3><span class="btn">Shop T-shirts</span></div></a>
       </div></section>${footer()}`;
   }
   let pq = 1, psize = 'M';
@@ -566,22 +542,22 @@
     return `<section class="wrap pd">
       <div class="gal2"><div style="background:${p.tile}"><img src="${pimg(p.img)}" alt="${esc(p.name)}"></div>${extra.map((x) => `<div><img src="${pimg(x)}" alt="" loading="lazy"></div>`).join('')}</div>
       <div class="info">
-        <div><span class="k">${{ snacks: 'Goan cashews', drinks: 'Drinks', fragrance: 'Fragrance', apparel: 'Apparel' }[p.cat]}</span><h1>${esc(p.name)}</h1></div>
-        <div class="price">${inr(p.price)} <span class="mut" style="font-size:14px;font-weight:500">· ${p.size} · incl. taxes</span></div>
+        <h1>${esc(p.name)}</h1>
+        <div class="price">${inr(p.price)} <span class="mut" style="font-size:14px;font-weight:500">${p.size}</span></div>
         ${p.cat === 'apparel' ? `<div><span class="k" style="display:block;margin-bottom:8px">Size</span><div class="opts" id="sizes">${['S', 'M', 'L', 'XL', 'XXL'].map((s) => `<button class="chip${s === 'M' ? ' on' : ''}" data-s="${s}">${s}</button>`).join('')}</div></div>` : ''}
-        <div style="display:flex;gap:10px;align-items:center"><div class="step" id="pqs"><button data-q="-1" aria-label="Fewer">−</button><span id="pqv">1</span><button data-q="1" aria-label="More">+</button></div><button class="btn red" style="flex:1" id="addP">Add to bag · ${inr(p.price)}</button></div>
-        <div class="trust" style="margin:0;grid-template-columns:1fr 1fr"><div>${ic(I.truck)}<span>Free shipping<small>Over ₹999</small></span></div><div>${ic(I.cash)}<span>Cash on delivery<small>Available</small></span></div></div>
-        ${p.cat === 'fragrance' ? `<a class="lu" href="#/nights" style="background:#0a0910;color:#fff"><img src="${nimg('dj-crowd', true)}" alt=""><div><b>Wearing it tonight?</b><small style="color:#aaa">See what’s on in Goa</small></div><span class="t">${ic(I.chev, 'sm')}</span></a>` : ''}
-        <div class="acc"><details open><summary>Description</summary><p>${esc(p.desc)}</p></details><details><summary>Delivery & returns</summary><p>Ships in 1 to 2 days from Goa. Delivered across India in 3 to 6 days. Unopened items can be returned within 7 days.</p></details><details><summary>Made in Goa</summary><p>Every product is made or packed in small batches in Goa, with local hands and local ingredients wherever we can.</p></details></div>
+        <div style="display:flex;gap:10px;align-items:center"><div class="step" id="pqs"><button data-q="-1" aria-label="Fewer">−</button><span id="pqv">1</span><button data-q="1" aria-label="More">+</button></div><button class="btn red" style="flex:1" id="addP">Add to bag</button></div>
+        <p class="mut" style="margin:0;font-size:13px">Free shipping over ₹999. Pay on delivery available.</p>
+        ${p.cat === 'fragrance' ? `<a class="lu" href="#/nights" style="background:#0a0910;color:#fff"><img src="${nimg('dj-crowd', true)}" alt=""><div><b>Going out tonight?</b><small style="color:#aaa">See what’s on in Goa</small></div><span class="t">${ic(I.chev, 'sm')}</span></a>` : ''}
+        <div class="acc"><details open><summary>Description</summary><p>${esc(p.desc)}</p></details><details><summary>Delivery and returns</summary><p>Sent from Goa in 1 to 2 days. Arrives anywhere in India in 3 to 6 days. Unopened items can be returned within 7 days.</p></details><details><summary>Made in Goa</summary><p>Made and packed in small batches in Goa, by local people.</p></details></div>
       </div></section>
-      <section class="sec lg">${sh('Goes well with', 'Complete the bag')}${rail(pairs.map(pcard).join(''))}</section>
+      <section class="sec lg">${sh('', 'You might also like')}${rail(pairs.map(pcard).join(''))}</section>
       <div style="height:30px"></div>
       <div class="stickybuy"><div style="flex:1"><small class="mut" style="font-size:12px">${esc(p.name)}</small><div style="font-weight:800;font-size:18px">${inr(p.price)}</div></div><button class="btn red" id="addP2">Add to bag</button></div>`;
   }
   function mountProduct(id) {
     const p = P(id); if (!p) return;
     const sz = $('#sizes'); if (sz) sz.onclick = (e) => { const b = e.target.closest('[data-s]'); if (!b) return; psize = b.dataset.s; $$('#sizes .chip').forEach((x) => x.classList.toggle('on', x === b)); };
-    $('#pqs').onclick = (e) => { const b = e.target.closest('[data-q]'); if (!b) return; pq = Math.max(1, Math.min(10, pq + Number(b.dataset.q))); $('#pqv').textContent = pq; $('#addP').textContent = 'Add to bag · ' + inr(p.price * pq); };
+    $('#pqs').onclick = (e) => { const b = e.target.closest('[data-q]'); if (!b) return; pq = Math.max(1, Math.min(10, pq + Number(b.dataset.q))); $('#pqv').textContent = pq;  };
     const add = () => addToCart(p.id, pq, p.cat === 'apparel' ? psize : null);
     $('#addP').onclick = add; $('#addP2').onclick = add;
   }
@@ -591,7 +567,7 @@
     const ex = cart.find((c) => c.id === id && c.opt === opt);
     if (ex) ex.q += q; else cart.push({ id, q, opt });
     saveCart();
-    toast(`Added to bag · <a href="#" data-open="cart">View bag</a>`);
+    toast(`Added to bag. <a href="#" data-open="cart">View</a>`);
   }
   function cartSheet() {
     const sub = cart.reduce((a, c) => a + c.q * P(c.id).price, 0);
@@ -600,7 +576,7 @@
       title: 'Your bag', theme: 'day',
       body: cart.length ? `<div class="ship">${need ? `You’re <b>${inr(need)}</b> away from free shipping` : '<b>Free shipping unlocked</b>'}<div class="bar"><i style="width:${Math.min(100, (sub / 999) * 100)}%"></i></div></div>
         ${cart.map((c, n) => { const p = P(c.id); return `<div class="line"><div class="t" style="background:${p.tile}"><img src="${pimg(p.img)}" alt=""></div><div><b>${esc(p.name)}</b><small>${p.size}${c.opt ? ' · Size ' + c.opt : ''}</small><div class="q"><button data-cq="${n}" data-d="-1" aria-label="Fewer">−</button><span>${c.q}</span><button data-cq="${n}" data-d="1" aria-label="More">+</button></div></div><b>${inr(p.price * c.q)}</b></div>`; }).join('')}`
-        : `<div class="empty" style="margin-top:10px"><b>Your bag is empty</b>Cashews, coffee and a scent for the evening are a tap away.<div style="margin-top:16px"><a class="btn" href="#/shop" data-close>Start shopping</a></div></div>`,
+        : `<div class="empty" style="margin-top:10px"><b>Your bag is empty</b>Add something you like from the shop.<div style="margin-top:16px"><a class="btn" href="#/shop" data-close>Start shopping</a></div></div>`,
       foot: cart.length ? `<div class="sumrow t" style="border:0;margin:0 0 12px;padding:0"><span>Subtotal</span><span>${inr(sub)}</span></div><button class="btn red block" id="coBtn">Checkout</button>` : ''
     });
     $('#sheetBody').onclick = (e) => { const b = e.target.closest('[data-cq]'); if (!b) return; const c = cart[+b.dataset.cq]; c.q += +b.dataset.d; if (c.q <= 0) cart.splice(+b.dataset.cq, 1); saveCart(); cartSheet(); };
@@ -611,9 +587,9 @@
     $('#sheetBody').innerHTML = `<label class="field"><span>Full name</span><input id="sn" autocomplete="name"><em class="em">Please enter your name</em></label>
       <div class="row2"><label class="field"><span>Mobile</span><input id="sp" type="tel" inputmode="tel" autocomplete="tel"><em class="em">Enter a valid number</em></label><label class="field"><span>PIN code</span><input id="spin" inputmode="numeric" autocomplete="postal-code"><em class="em">6 digits</em></label></div>
       <label class="field"><span>Address</span><textarea id="sa" rows="2" autocomplete="street-address"></textarea></label>
-      <div class="pay"><label><input type="radio" name="spm" checked>Cash on delivery<small>Pay when it arrives</small></label><label><input type="radio" name="spm">UPI<small>Instant</small></label></div>
+      <div class="pay"><label><input type="radio" name="spm" checked>Pay on delivery</label><label><input type="radio" name="spm">UPI</label></div>
       <div class="sumrow"><span>Subtotal</span><span>${inr(sub)}</span></div><div class="sumrow"><span>Shipping</span><span>${ship ? inr(ship) : 'Free'}</span></div><div class="sumrow t"><span>Total</span><span>${inr(sub + ship)}</span></div>
-      <p class="mut" style="font-size:12px">Prototype checkout. No order is placed and no data leaves this device.</p>`;
+      <p class="mut" style="font-size:12px">This is a demo. No order is placed.</p>`;
     $('#sheetFoot').innerHTML = `<button class="btn red block" id="placeBtn">Place order · ${inr(sub + ship)}</button>`;
     $('#placeBtn').onclick = () => {
       const ok = { sn: $('#sn').value.trim().length > 1, sp: $('#sp').value.replace(/\D/g, '').length >= 10, spin: /^\d{6}$/.test($('#spin').value.trim()) };
@@ -623,8 +599,8 @@
       setTimeout(() => {
         cart = []; saveCart(); orders++; S.set('orders', orders);
         $('#sheetTitle').textContent = '';
-        $('#sheetBody').innerHTML = `<div class="proc"><div class="okmark" style="background:var(--red)">${ic(I.check)}</div><h3 class="h1" style="font-size:38px;margin:8px 0 0">Order placed</h3><p class="mut" style="margin:0;max-width:32ch">Your Goahh! box ships from Goa in 1 to 2 days. We’ll message you tracking details.</p></div>`;
-        $('#sheetFoot').innerHTML = `<a class="btn block" href="#/nights" data-close>While you wait, plan a night out</a>`;
+        $('#sheetBody').innerHTML = `<div class="proc"><div class="okmark" style="background:var(--red)">${ic(I.check)}</div><h3 class="h1" style="font-size:38px;margin:8px 0 0">Order placed</h3><p class="mut" style="margin:0;max-width:32ch">Your order leaves Goa in 1 to 2 days. We’ll text you when it’s on the way.</p></div>`;
+        $('#sheetFoot').innerHTML = `<a class="btn block" href="#/" data-close>Done</a>`;
         confetti(['#c8262c', '#111', '#f4d33c', '#2f6fd6']);
       }, 1400);
     };
@@ -634,20 +610,20 @@
   function profile() {
     const up = tickets.filter((t) => t.start > Date.now() - 864e5).length;
     return `<section class="wrap phead" style="display:grid;gap:18px;max-width:820px;margin:0 auto">
-      <div class="me"><div class="av">G</div><div style="flex:1"><b>Hey, guest</b><span class="mut" style="font-size:13px">Sign in to sync tickets across devices</span></div><button class="btn sm" data-toast="Sign in is coming soon in this prototype">Sign in</button></div>
+      <div class="me"><div class="av">G</div><div style="flex:1"><b>Hey, guest</b><span class="mut" style="font-size:13px">Sign in to keep your tickets safe</span></div><button class="btn sm" data-toast="Sign in is coming soon in this prototype">Sign in</button></div>
       <div class="statgrid"><div><b>${up}</b><small>Upcoming</small></div><div><b>${saved.length}</b><small>Saved</small></div><div><b>${orders}</b><small>Orders</small></div></div>
       <div class="menu">
-        <a href="#/tickets"><span class="ib">${ic(I.ticket, 'sm')}</span><span>My tickets<small>QR e-tickets for your nights out</small></span><span class="chev">${ic(I.chev, 'sm')}</span></a>
-        <a href="#/tickets"><span class="ib">${ic(I.heart, 'sm')}</span><span>Saved nights<small>${saved.length} saved</small></span><span class="chev">${ic(I.chev, 'sm')}</span></a>
-        <button data-open="cart"><span class="ib">${ic(I.bag, 'sm')}</span><span>Bag & orders<small>${orders} orders placed</small></span><span class="chev">${ic(I.chev, 'sm')}</span></button>
+        <a href="#/tickets"><span class="ib">${ic(I.ticket, 'sm')}</span><span>My tickets<small>Tickets you’ve booked</small></span><span class="chev">${ic(I.chev, 'sm')}</span></a>
+        <a href="#/tickets"><span class="ib">${ic(I.heart, 'sm')}</span><span>Saved events<small>${saved.length} saved</small></span><span class="chev">${ic(I.chev, 'sm')}</span></a>
+        <button data-open="cart"><span class="ib">${ic(I.bag, 'sm')}</span><span>Bag and orders<small>${orders} orders placed</small></span><span class="chev">${ic(I.chev, 'sm')}</span></button>
       </div>
       <div class="menu">
-        <a href="#/partner"><span class="ib">${ic(I.store, 'sm')}</span><span>List your venue<small>Sell tickets on Goahh! Nights</small></span><span class="chev">${ic(I.chev, 'sm')}</span></a>
+        <a href="#/partner"><span class="ib">${ic(I.store, 'sm')}</span><span>For clubs and bars<small>Sell tickets on Goahh!</small></span><span class="chev">${ic(I.chev, 'sm')}</span></a>
         <a href="classic/index.html"><span class="ib">${ic(I.globe, 'sm')}</span><span>Classic website<small>The original brand site</small></span><span class="chev">${ic(I.chev, 'sm')}</span></a>
-        <button data-toast="Help centre is coming soon"><span class="ib">${ic(I.help, 'sm')}</span><span>Help & support<small>Refunds, entry, orders</small></span><span class="chev">${ic(I.chev, 'sm')}</span></button>
-        <button id="resetDemo"><span class="ib">${ic(I.reset, 'sm')}</span><span>Reset demo data<small>Clears bag, tickets and saved nights on this device</small></span></button>
+        <button data-toast="Help centre is coming soon"><span class="ib">${ic(I.help, 'sm')}</span><span>Help<small>Refunds, entry and orders</small></span><span class="chev">${ic(I.chev, 'sm')}</span></button>
+        <button id="resetDemo"><span class="ib">${ic(I.reset, 'sm')}</span><span>Clear demo data<small>Empties your bag, tickets and saved events</small></span></button>
       </div>
-      <p class="mut" style="font-size:12px;text-align:center">Tip: add this app to your home screen from the browser menu for the full app feel.</p>
+      <p class="mut" style="font-size:12px;text-align:center">Tip: add this site to your home screen to use it like an app.</p>
     </section>${footer()}`;
   }
 
@@ -655,54 +631,47 @@
   function partner() {
     const chart = (() => { const pts = [12, 18, 15, 26, 34, 30, 48, 62, 58, 80, 96, 120]; const mx = 130; const d = pts.map((p, n) => `${(n / (pts.length - 1)) * 400},${140 - (p / mx) * 130}`).join(' L'); return `<svg viewBox="0 0 400 140" preserveAspectRatio="none"><defs><linearGradient id="gl" x1="0" x2="1"><stop offset="0" stop-color="#ff2d7a"/><stop offset=".5" stop-color="#a43dff"/><stop offset="1" stop-color="#22d3ee"/></linearGradient><linearGradient id="gf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a43dff" stop-opacity=".45"/><stop offset="1" stop-color="#a43dff" stop-opacity="0"/></linearGradient></defs><path d="M${d} L400,140 L0,140Z" fill="url(#gf)"/><path d="M${d}" fill="none" stroke="url(#gl)" stroke-width="3" stroke-linejoin="round"/></svg>`; })();
     const ben = [
-      [I.ticket, '#ff2d7a', 'Every kind of ticket', 'Phases, early birds, couples, stag, ladies, groups and VIP tables. Change prices live as a night sells.'],
-      [I.scan, '#c6ff3d', 'QR door scanning', 'Scan tickets and guest lists from any phone. No printed lists, no duplicate entries.'],
-      [I.wallet, '#22d3ee', 'Fast payouts', 'Clear settlement reports and quick payouts after every night, straight to your bank.'],
-      [I.mega, '#ffb020', 'Promotion built in', 'Get featured on Goahh! Nights and in front of the Goahh! brand community across India.'],
-      [I.chart, '#7b5cff', 'Live dashboard', 'See sales, check-ins and who your crowd is in real time, by tier and by channel.'],
-      [I.gift, '#f472b6', 'Brand collabs', 'Goahh! cashews, water and Night Lover sampling at your bar for featured nights.']
+      [I.ticket, '#ff2d7a', 'Sell any kind of ticket', 'Single, couple, group, table or free entry. Change prices whenever you like.'],
+      [I.scan, '#c6ff3d', 'Easy check-in', 'Guests show their ticket on their phone. Your staff scan it with any phone.'],
+      [I.chart, '#22d3ee', 'See your sales', 'Check how many tickets you’ve sold and who has arrived, as it happens.'],
+      [I.mega, '#ffb020', 'Reach more people', 'Your events are shown to people planning a night out in Goa.']
     ];
     return `<section class="phero"><img src="${nimg('crowd-screens')}" alt="">
-      <div><span class="k">Goahh! Nights for venues</span><h1 class="h1">Sell out<br>your <span class="gtext">nights</span></h1><p>Clubs, beach clubs, bars and promoters: list your events on Goahh!, sell tickets and tables, and fill the floor with people who came to Goa to go out.</p>
-      <div class="row"><a class="btn glow" href="#/partner/apply">Apply to list your venue ${ic(I.arrow, 'sm')}</a><a class="btn ghost" style="color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35)" href="#how">How it works</a></div></div></section>
+      <div><span class="k">For clubs and bars</span><h1 class="h1 fit">Fill your <span class="gtext">dance floor</span></h1><p>List your events on Goahh!, sell tickets online and check guests in from your phone.</p>
+      <div class="row"><a class="btn glow" href="#/partner/apply">Apply now</a><a class="btn ghost" style="color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35)" href="#how">How it works</a></div></div></section>
 
-    <section class="wrap sec lg"><div class="pstats rv" style="max-width:900px;margin:0 auto">
-      <div><b>₹0</b><small>setup or listing cost</small></div><div><b>48h</b><small>from approval to live</small></div><div><b>24/7</b><small>partner support</small></div></div></section>
+    <section class="sec lg">${sh('', 'What you get')}<div class="wrap"><div class="benefits">${ben.map(([i, c, h, p]) => `<div class="ben rv" style="--c:${c}"><div class="ib">${ic(i)}</div><h4>${h}</h4><p>${p}</p></div>`).join('')}</div></div></section>
 
-    <section class="sec lg">${sh('Why Goahh!', 'Everything you need to run a night')}<div class="wrap"><div class="benefits">${ben.map(([i, c, h, p]) => `<div class="ben rv" style="--c:${c}"><div class="ib">${ic(i)}</div><h4>${h}</h4><p>${p}</p></div>`).join('')}</div></div></section>
-
-    <section class="sec lg wrap"><div style="display:grid;gap:28px;align-items:center" class="pdash">
-      <div><span class="k">Your dashboard</span><h2 class="h1" style="font-size:clamp(34px,5vw,64px);margin:10px 0 12px">Know your<br>numbers live</h2><p class="mut" style="max-width:44ch">Track ticket sales by tier, see check-ins as they happen at the door and compare nights week on week. Export everything for your accounts.</p></div>
-      <div class="dash rv"><div class="dh"><span>Saturday · Kaju After Dark</span><span class="tag live">Live</span></div>
-        <div class="kpis"><div><small>Tickets sold</small><b>742</b><em>+18% vs last Sat</em></div><div><small>Checked in</small><b>516</b><em>70% of sold</em></div><div><small>Gross sales</small><b>₹10.9L</b><em>+22%</em></div></div>${chart}</div>
+    <section class="sec lg wrap"><div style="display:grid;gap:24px;align-items:center" class="pdash">
+      <div><h2 class="h1 fit" style="font-size:clamp(30px,5vw,60px);margin:0 0 12px">Your sales,<br>live</h2><p class="mut" style="max-width:44ch;margin:0">See tickets sold and guests arriving on one simple screen.</p></div>
+      <div class="dash rv"><div class="dh"><span>Saturday night</span><span class="tag live">Live</span></div>
+        <div class="kpis"><div><small>Sold</small><b>742</b></div><div><small>Arrived</small><b>516</b></div><div><small>Sales</small><b>₹10.9L</b></div></div>${chart}</div>
     </div></section>
 
-    <section class="sec lg" id="how">${sh('How it works', 'Live in three steps')}<div class="wrap"><div class="steps">
-      <div class="stp rv"><h4>Apply in 3 minutes</h4><p>Tell us about your venue and the nights you run. No contracts to sign up front.</p></div>
-      <div class="stp rv"><h4>Set up your events</h4><p>Our team calls within 48 hours, verifies the venue and helps load your first events and ticket tiers.</p></div>
-      <div class="stp rv"><h4>Sell and scan</h4><p>Go live on Goahh! Nights, share your link everywhere and scan QR tickets at the door.</p></div>
+    <section class="sec lg" id="how">${sh('', 'How it works')}<div class="wrap"><div class="steps">
+      <div class="stp rv"><h4>Apply</h4><p>Fill in a short form about your place and your events.</p></div>
+      <div class="stp rv"><h4>We call you</h4><p>Our team checks your details and helps you add your first events.</p></div>
+      <div class="stp rv"><h4>Start selling</h4><p>Share your event link and check guests in at the door.</p></div>
     </div></div></section>
 
-    <section class="sec lg wrap" style="max-width:900px;margin:0 auto">${'<h2 class="h2" style="margin-bottom:12px">Questions venues ask</h2>'}<div class="faq">
-      <details><summary>What does it cost?</summary><p>There is no setup or listing cost. We charge a simple per-ticket fee, agreed with you before you go live. Free events and guest lists are free to run.</p></details>
-      <details><summary>Who can list?</summary><p>Licensed clubs, beach clubs, bars, lounges, live music venues and event promoters operating in Goa.</p></details>
-      <details><summary>Can I keep selling on other platforms?</summary><p>Yes. Goahh! does not require exclusivity. Many partners use us alongside their own channels.</p></details>
-      <details><summary>How do I check people in?</summary><p>Open the Goahh! door scanner on any phone, scan the guest’s QR e-ticket and it is marked as used instantly. Works offline and syncs later.</p></details>
-      <details><summary>When do I get paid?</summary><p>Payouts are settled to your bank account after each event, with a full report of every ticket sold.</p></details>
+    <section class="sec lg wrap" style="max-width:900px;margin:0 auto"><h2 class="h2" style="margin-bottom:12px">Questions</h2><div class="faq">
+      <details><summary>How much does it cost?</summary><p>Applying is free. We’ll explain our pricing on the call, before you sign anything.</p></details>
+      <details><summary>Who can apply?</summary><p>Clubs, beach clubs, bars, lounges, live music places and party organisers in Goa.</p></details>
+      <details><summary>Can I still sell tickets elsewhere?</summary><p>Yes. You can keep using your other ways of selling tickets.</p></details>
+      <details><summary>How do guests get in?</summary><p>Each guest gets a ticket on their phone. Your staff scan it at the door with any phone.</p></details>
     </div></section>
 
-    <section class="sec lg wrap"><div class="pcta rv"><div><span class="k" style="color:var(--lime)">Ready when you are</span><h3 class="h1">Put your venue<br>on the <span class="gtext">map</span></h3><p>Join the first wave of Goahh! Nights partners and get launch placement in front of the whole community.</p><a class="btn glow" href="#/partner/apply">Apply now ${ic(I.arrow, 'sm')}</a></div>
-      <div class="pstats"><div><b>3 min</b><small>to apply</small></div><div><b>48h</b><small>call back</small></div><div><b>₹0</b><small>to start</small></div></div></div></section>
+    <section class="sec lg wrap"><div class="pcta rv"><div><h3 class="h1 fit">Ready to start?</h3><p>It takes about 3 minutes to apply.</p><a class="btn glow" href="#/partner/apply">Apply now</a></div></div></section>
     ${footer()}`;
   }
   const W = { step: 0, d: {} };
   const WSTEPS = [
-    { t: 'Your venue', p: 'Tell us where the nights happen.', f: [['vname', 'Venue or brand name', 'text', true], ['vtype', 'Type of venue', ['Club', 'Beach club', 'Bar or lounge', 'Rooftop', 'Live music venue', 'Event promoter'], true], ['varea', 'Area', D.areas.slice(1).concat(['Other']), true], ['vcap', 'Capacity', ['Under 150', '150 to 500', '500 to 1,500', '1,500+'], true]] },
-    { t: 'Your nights', p: 'What kind of events do you run?', picks: true, f: [['vfreq', 'How often do you host events?', ['Every night', '3 to 5 nights a week', 'Weekends', 'A few times a month', 'One-off events'], true], ['vprice', 'Typical ticket or cover price', ['Free / guest list', 'Under ₹500', '₹500 to ₹1,500', '₹1,500 to ₹3,000', '₹3,000+'], true], ['vig', 'Instagram handle', 'text', false]] },
-    { t: 'Contact', p: 'Who should our partnerships team call?', f: [['cname', 'Your name', 'text', true], ['crole', 'Your role', ['Owner', 'Manager', 'Promoter', 'Marketing', 'Other'], true], ['cphone', 'Mobile number', 'tel', true], ['cemail', 'Work email', 'email', true]] }
+    { t: 'Your place', p: 'Tell us where your events happen.', f: [['vname', 'Name of your place', 'text', true], ['vtype', 'Type', ['Club', 'Beach club', 'Bar or lounge', 'Rooftop', 'Live music', 'Party organiser'], true], ['varea', 'Area', D.areas.slice(1).concat(['Other']), true], ['vcap', 'How many people fit?', ['Under 150', '150 to 500', '500 to 1,500', 'Over 1,500'], true]] },
+    { t: 'Your events', p: 'What kind of events do you run?', picks: true, f: [['vfreq', 'How often?', ['Every night', 'A few nights a week', 'Weekends', 'A few times a month', 'Now and then'], true], ['vprice', 'Usual ticket price', ['Free', 'Under ₹500', '₹500 to ₹1,500', '₹1,500 to ₹3,000', 'Over ₹3,000'], true], ['vig', 'Instagram', 'text', false]] },
+    { t: 'Your details', p: 'Who should we call?', f: [['cname', 'Your name', 'text', true], ['crole', 'Your role', ['Owner', 'Manager', 'Organiser', 'Marketing', 'Other'], true], ['cphone', 'Mobile number', 'tel', true], ['cemail', 'Email', 'email', true]] }
   ];
   function partnerApply() {
-    return `<section class="wrap phead" style="text-align:center;max-width:720px;margin:0 auto"><span class="k" style="color:var(--lime)">Partner application</span><h1 class="h1" style="font-size:clamp(36px,6vw,72px)">List your <span class="gtext">venue</span></h1><p>Takes about 3 minutes. We’ll call you within 48 hours.</p></section>
+    return `<section class="wrap phead" style="text-align:center;max-width:720px;margin:0 auto"><h1 class="h1 fit" style="font-size:clamp(36px,6vw,72px)">Apply</h1><p>It takes about 3 minutes.</p></section>
       <section class="wrap sec"><div class="wiz" id="wiz"></div></section><div style="height:40px"></div>`;
   }
   function renderWiz() {
@@ -710,18 +679,17 @@
     const n = W.step;
     const prog = `<div class="wprog">${[0, 1, 2, 3].map((i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</div>`;
     if (n === 4) {
-      wz.innerHTML = `${prog}<div class="wstep proc" style="padding:20px 0"><div class="okmark">${ic(I.check)}</div><h3 class="h1" style="font-size:40px;margin:8px 0 0">Application<br><span class="gtext">received</span></h3><p class="mut" style="margin:0;max-width:40ch">Thanks${W.d.cname ? ', ' + esc(W.d.cname.split(' ')[0]) : ''}. Your reference is <b style="color:var(--ink)">${W.ref}</b>. Our partnerships team will call you within 48 hours to verify ${esc(W.d.vname || 'your venue')} and set up your first nights.</p>
-        <div class="steps" style="text-align:left;margin-top:14px;width:100%"><div class="stp"><h4>Call back</h4><p>Within 48 hours</p></div><div class="stp"><h4>Verification</h4><p>Licence and payout details</p></div><div class="stp"><h4>Go live</h4><p>Your nights on Goahh!</p></div></div>
-        <div class="row2" style="width:100%;margin-top:8px"><a class="btn ghost" href="#/partner">Back to partner page</a><a class="btn glow" href="#/nights">See Goahh! Nights</a></div></div>`;
+      wz.innerHTML = `${prog}<div class="wstep proc" style="padding:20px 0"><div class="okmark">${ic(I.check)}</div><h3 class="h1 fit" style="font-size:40px;margin:8px 0 0">Thank <span class="gtext">you</span></h3><p class="mut" style="margin:0;max-width:36ch">We’ve got your details${W.d.cname ? ', ' + esc(W.d.cname.split(' ')[0]) : ''}. Our team will call you soon. Your reference is <b style="color:var(--ink)">${W.ref}</b>.</p>
+        <a class="btn glow block" href="#/nights" style="margin-top:10px">Done</a></div>`;
       return;
     }
     if (n === 3) {
-      const rows = [['Venue', W.d.vname], ['Type', W.d.vtype], ['Area', W.d.varea], ['Capacity', W.d.vcap], ['Music', (W.d.genres || []).map((g) => G(g).name).join(', ') || 'Not specified'], ['Frequency', W.d.vfreq], ['Price range', W.d.vprice], ['Contact', W.d.cname + ' (' + W.d.crole + ')'], ['Mobile', W.d.cphone], ['Email', W.d.cemail]];
-      wz.innerHTML = `${prog}<div class="wstep"><span class="k">Step 4 of 4</span><h3>Review & submit</h3><p>Check everything looks right.</p><div class="review">${rows.map(([k, v]) => `<div><span>${k}</span><b>${esc(v || '')}</b></div>`).join('')}</div>
-        <label style="display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--mut);margin-bottom:14px"><input type="checkbox" id="agree" style="accent-color:var(--pink);width:18px;height:18px;margin-top:1px">I confirm I’m authorised to list this venue and agree to be contacted by Goahh!</label>
-        <div class="wnav"><button class="btn ghost" data-wb>Back</button><button class="btn glow" id="wsubmit">Submit application</button></div></div>`;
+      const rows = [['Place', W.d.vname], ['Type', W.d.vtype], ['Area', W.d.varea], ['Size', W.d.vcap], ['Music', (W.d.genres || []).map((g) => G(g).name).join(', ') || 'Not given'], ['How often', W.d.vfreq], ['Ticket price', W.d.vprice], ['Name', W.d.cname + ' (' + W.d.crole + ')'], ['Mobile', W.d.cphone], ['Email', W.d.cemail]];
+      wz.innerHTML = `${prog}<div class="wstep"><span class="k">Step 4 of 4</span><h3>Check your details</h3><p>Make sure everything is right.</p><div class="review">${rows.map(([k, v]) => `<div><span>${k}</span><b>${esc(v || '')}</b></div>`).join('')}</div>
+        <label style="display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--mut);margin-bottom:14px"><input type="checkbox" id="agree" style="accent-color:var(--pink);width:18px;height:18px;margin-top:1px">I’m allowed to sign up this place, and I’m happy for Goahh! to contact me.</label>
+        <div class="wnav"><button class="btn ghost" data-wb>Back</button><button class="btn glow" id="wsubmit">Send</button></div></div>`;
       $('#wsubmit').onclick = () => {
-        if (!$('#agree').checked) { toast('Please tick the confirmation box'); return; }
+        if (!$('#agree').checked) { toast('Please tick the box first'); return; }
         W.ref = 'GP-' + Math.random().toString(36).slice(2, 7).toUpperCase();
         const apps = S.get('partnerApps', []); apps.push(Object.assign({ ref: W.ref, at: Date.now() }, W.d)); S.set('partnerApps', apps);
         W.step = 4; renderWiz(); confetti(); scrollTo({ top: 0, behavior: 'smooth' });
@@ -731,13 +699,13 @@
     const st = WSTEPS[n];
     const field = ([k, label, type, req]) => {
       const v = W.d[k] || '';
-      if (Array.isArray(type)) return `<label class="field"><span>${label}${req ? '' : ' (optional)'}</span><select id="w_${k}"><option value="">Choose one</option>${type.map((o) => `<option${o === v ? ' selected' : ''}>${o}</option>`).join('')}</select><em class="em">Please choose one</em></label>`;
+      if (Array.isArray(type)) return `<label class="field"><span>${label}${req ? '' : ' (optional)'}</span><select id="w_${k}"><option value="">Choose</option>${type.map((o) => `<option${o === v ? ' selected' : ''}>${o}</option>`).join('')}</select><em class="em">Please choose one</em></label>`;
       return `<label class="field"><span>${label}${req ? '' : ' (optional)'}</span><input id="w_${k}" type="${type}" value="${esc(v)}" ${type === 'tel' ? 'inputmode="tel"' : ''} autocomplete="${{ cname: 'name', cphone: 'tel', cemail: 'email' }[k] || 'off'}"><em class="em">${type === 'email' ? 'Enter a valid email' : type === 'tel' ? 'Enter a valid 10 digit number' : 'This is required'}</em></label>`;
     };
     wz.innerHTML = `${prog}<div class="wstep"><span class="k">Step ${n + 1} of 4</span><h3>${st.t}</h3><p>${st.p}</p>
-      ${st.picks ? `<span class="k" style="display:block;margin-bottom:8px">Music & vibe (pick any)</span><div class="picks" id="picks">${D.genres.map((g) => `<span class="chip${(W.d.genres || []).includes(g.id) ? ' on' : ''}" data-pk="${g.id}" style="--c:${g.c}"><i></i>${g.name}</span>`).join('')}</div>` : ''}
-      ${st.f.length === 4 ? `<div>${field(st.f[0])}</div><div class="row2">${field(st.f[1])}${field(st.f[2])}</div>${field(st.f[3])}` : st.f.map(field).join('')}
-      <div class="wnav">${n ? '<button class="btn ghost" data-wb>Back</button>' : '<span></span>'}<button class="btn glow" id="wnext">Continue ${ic(I.arrow, 'sm')}</button></div></div>`;
+      ${st.picks ? `<span class="k" style="display:block;margin-bottom:8px">Music (choose any)</span><div class="picks" id="picks">${D.genres.map((g) => `<span class="chip${(W.d.genres || []).includes(g.id) ? ' on' : ''}" data-pk="${g.id}">${g.name}</span>`).join('')}</div>` : ''}
+      ${st.f.map(field).join('')}
+      <div class="wnav">${n ? '<button class="btn ghost" data-wb>Back</button>' : '<span></span>'}<button class="btn glow" id="wnext">Next</button></div></div>`;
     const pk = $('#picks'); if (pk) pk.onclick = (e) => { const c = e.target.closest('[data-pk]'); if (!c) return; const a = W.d.genres || (W.d.genres = []); const i = a.indexOf(c.dataset.pk); if (i < 0) a.push(c.dataset.pk); else a.splice(i, 1); c.classList.toggle('on'); };
     $('#wnext').onclick = () => {
       let ok = true;
@@ -862,8 +830,19 @@
     if (R.r === 'ticket') { const t = tickets.find((x) => x.ref === R.id); if (t) $('#icsBtn').onclick = () => ics(E(t.eventId)); }
     if (R.r === 'tickets') $('#ttabs').onclick = (e) => { const b = e.target.closest('[data-t]'); if (b) { tixTab = b.dataset.t; render(); } };
     if (R.r === 'profile') $('#resetDemo').onclick = () => { if (!confirm('Clear your bag, tickets and saved nights on this device?')) return; cart = []; tickets = []; saved = []; orders = 0; ['cart', 'tickets', 'saved', 'orders', 'partnerApps'].forEach((k) => S.set(k, k === 'orders' ? 0 : [])); badges(); render(); toast('Demo data cleared'); };
-    reveal(); countdowns(); rails();
+    reveal(); countdowns(); rails(); fitText();
   }
+  /* shrink big headings until every word fits the screen width */
+  function fitText() {
+    $$('.h1').forEach((el) => {
+      el.style.fontSize = '';
+      const over = () => [el, ...el.querySelectorAll('span,i')].some((n) => n.scrollWidth > el.clientWidth + 1);
+      let fs = parseFloat(getComputedStyle(el).fontSize), k = 0;
+      while (over() && fs > 20 && k++ < 60) { fs -= 1; el.style.fontSize = fs + 'px'; }
+    });
+  }
+  let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(fitText, 150); });
+  if (document.fonts) document.fonts.ready.then(fitText);
   function go(h, replace) { if (replace) { history.replaceState(null, '', h); render(); } else location.hash = h; }
 
   function reveal() {
