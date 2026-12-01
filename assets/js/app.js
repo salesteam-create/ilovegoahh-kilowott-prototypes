@@ -397,7 +397,7 @@
     };
     $('#bookBtn').onclick = () => checkout(e);
     $('#bbBtn').onclick = () => { const n = Object.values(sel).reduce((a, b) => a + b, 0); if (n) checkout(e); else $('#tickets').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
-    const bar = $('#buybar'); setTimeout(() => bar.classList.add('on'), 400);
+    const bar = $('#buybar'); requestAnimationFrame(() => requestAnimationFrame(() => bar.classList.add('on')));
     const img = $('#eimg');
     const onS = () => { if (!RM) img.style.transform = `translateY(${Math.min(window.scrollY * 0.3, 200)}px) scale(${1 + Math.min(window.scrollY, 400) / 4000})`; };
     addEventListener('scroll', onS, { passive: true }); cleanups.push(() => removeEventListener('scroll', onS));
@@ -873,6 +873,8 @@
     }
     $('#topTitle').textContent = title || '';
     view.innerHTML = `<div class="view">${html}</div>`;
+    // fixed bars must live outside the animated view, or they scroll away with the page
+    $$('.view .buybar, .view .stickybuy').forEach((el) => { document.body.appendChild(el); cleanups.push(() => el.remove()); });
     document.title = (title ? title + ' | ' : '') + (night ? 'Goahh! Nights' : 'I Love Goahh!');
     const keepScroll = last && last.r === R.r && R.r === 'nights';
     if (!keepScroll) window.scrollTo(0, 0);

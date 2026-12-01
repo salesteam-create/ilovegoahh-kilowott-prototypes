@@ -102,7 +102,7 @@ body.detail .toptitle{display:block}
 
 /* bottom tab bar (mobile app) */
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:60;height:calc(var(--tab) + env(safe-area-inset-bottom,0px));padding:6px 10px env(safe-area-inset-bottom,0px);display:grid;grid-template-columns:repeat(5,1fr);align-items:start;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:saturate(1.6) blur(20px);-webkit-backdrop-filter:saturate(1.6) blur(20px);border-top:1px solid var(--line);transition:transform .45s var(--ease),background .5s}
-body.detail .tabbar{transform:translateY(110%)}
+body.detail .tabbar{transform:translateY(calc(100% + 30px))}
 .tab{display:flex;flex-direction:column;align-items:center;gap:3px;padding-top:6px;font-size:10.5px;font-weight:650;color:var(--mut);position:relative;transition:color .2s}
 .tab .ic{width:24px;height:24px;transition:transform .35s var(--ease)}
 .tab.on{color:var(--ink)}
@@ -120,7 +120,7 @@ body.detail .tabbar{transform:translateY(110%)}
 @media(min-width:900px){.tabbar{display:none}}
 
 main{min-height:calc(100svh - var(--top));padding-bottom:calc(var(--tab) + env(safe-area-inset-bottom,0px) + 24px)}
-body.detail main{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+body.detail main{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
 @media(min-width:900px){main{padding-bottom:0}body.detail main{padding-bottom:0}}
 .view{animation:viewin .55s var(--ease) both}
 @keyframes viewin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
@@ -499,10 +499,11 @@ body.detail[data-theme=night] .topbar:not(.scrolled) .iconbtn{color:#fff}
 .tot b{font-size:22px;font-weight:850;font-stretch:110%}
 .tot small{color:var(--mut);font-size:12px;display:block}
 .secure{display:flex;align-items:center;justify-content:center;gap:6px;font-size:11.5px;color:var(--mut);margin-top:12px}
-.buybar{position:fixed;left:0;right:0;bottom:0;z-index:55;padding:12px var(--g) calc(12px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:14px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--line);transform:translateY(110%);transition:transform .45s var(--ease)}
+.buybar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:70;padding:10px 10px 10px 18px;display:flex;align-items:center;gap:14px;border-radius:24px;background:rgba(20,17,29,.9);color:#f6f4ff;backdrop-filter:blur(20px) saturate(1.5);-webkit-backdrop-filter:blur(20px) saturate(1.5);box-shadow:0 18px 50px -12px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.1),0 10px 40px -18px rgba(255,45,122,.6);transform:translateY(140%);transition:transform .5s var(--ease)}
 .buybar.on{transform:none}
 .buybar .l{flex:1}
-.buybar small{display:block;font-size:11.5px;color:var(--mut)}
+.buybar small{display:block;font-size:11.5px;color:#9b97ab}
+.buybar .btn{min-height:52px;padding:0 26px}
 .buybar b{font-size:19px;font-weight:850}
 @media(min-width:900px){.buybar{display:none}}
 
@@ -613,7 +614,7 @@ body.detail[data-theme=night] .topbar:not(.scrolled) .iconbtn{color:#fff}
 .acc summary::after{content:"+";font-size:20px;line-height:1;font-weight:400}
 .acc details[open] summary::after{content:"\2212"}
 .acc p{color:var(--mut);margin:10px 0 0;font-size:14px}
-.stickybuy{position:fixed;left:0;right:0;bottom:0;z-index:55;display:flex;gap:12px;align-items:center;padding:12px var(--g) calc(12px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--line)}
+.stickybuy{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:70;display:flex;gap:12px;align-items:center;padding:10px 10px 10px 18px;border-radius:24px;background:rgba(255,255,255,.94);color:#111;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 18px 50px -14px rgba(0,0,0,.35),0 0 0 1px rgba(0,0,0,.06)}
 @media(min-width:900px){.stickybuy{display:none}}
 
 /* shop tabs */
