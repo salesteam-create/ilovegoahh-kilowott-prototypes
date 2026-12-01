@@ -425,7 +425,7 @@ body[data-theme=day] .rate{background:#e7f6ec;color:#1d7a3a}
 /* ---------------- EVENT DETAIL ---------------- */
 .ehero{position:relative;height:min(78svh,640px);min-height:420px;margin-top:calc(-1*(var(--top) + env(safe-area-inset-top,0px)));color:#fff;isolation:isolate;overflow:hidden}
 @media(min-width:900px){.ehero{margin:12px var(--g) 0;border-radius:32px;height:min(66svh,620px)}}
-.ehero img{position:absolute;inset:0;width:100%;height:115%;object-fit:cover;z-index:-2;will-change:transform}
+.ehero>img{position:absolute;inset:0;width:100%;height:115%;object-fit:cover;z-index:-2;will-change:transform}
 .ehero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(0,0,0,.55),transparent 26%,transparent 42%,var(--bg) 99%)}
 @media(min-width:900px){.ehero::after{background:linear-gradient(180deg,rgba(0,0,0,.2),transparent 30%,rgba(5,4,10,.92))}}
 .ehero .body{position:absolute;left:0;right:0;bottom:0;padding:0 var(--g) 10px}
@@ -739,3 +739,15 @@ body.detail .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .chip.vc{padding:0 14px 0 4px;gap:8px;height:38px}
 .chip.vc img{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:none}
 .fcard .body .tag{align-self:flex-start}
+
+/* club logos */
+.mono{padding:0;overflow:hidden;background:#111;width:48px;height:48px}
+.mono .vlogo{width:100%;height:100%;object-fit:cover;display:grid;place-items:center}
+.vlogo.txt{background:#fff;color:var(--c);font-weight:900;font-size:10px;letter-spacing:-.01em;text-transform:uppercase;line-height:1;text-align:center;padding:2px}
+.chip.vc .vlogo{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:none;display:grid;place-items:center}
+.chip.vc .vlogo.txt{font-size:6.5px}
+.vbadge{width:76px;height:76px;border-radius:18px;overflow:hidden;box-shadow:0 12px 30px -10px rgba(0,0,0,.7),0 0 0 2px rgba(255,255,255,.15)}
+.vbadge .vlogo{width:100%;height:100%;object-fit:cover;display:grid;place-items:center}
+.vbadge .vlogo.txt{font-size:15px}
+.lulogo{width:56px;height:56px;border-radius:14px;overflow:hidden;flex:none}
+.lulogo .vlogo{width:100%;height:100%;object-fit:cover;display:grid;place-items:center}

@@ -16,6 +16,7 @@
   const nimg = (n, small) => D.N + n + (small ? '-s' : '') + '.webp';
   const pimg = (n) => D.I + n + '.webp';
   const vid = (n) => 'assets/video/' + n + '.mp4';
+  const vlogo = (v) => v.logo ? `<img class="vlogo" src="assets/logos/${v.logo}.webp" alt="${esc(v.name)} logo">` : `<span class="vlogo txt" style="--c:${v.c}">${esc(v.name.replace(/^Club /, ''))}</span>`;
   const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const isDesk = () => matchMedia('(min-width:900px)').matches;
 
@@ -116,7 +117,7 @@
   function vcard(v) {
     const n = upcoming().filter((e) => e.venue === v.id).length;
     return `<a class="vcard" href="#/nights/v/${v.id}" style="--c:${v.c}"><div class="pic"><img src="${nimg(v.img, true)}" alt="" loading="lazy">${n ? `<span class="tag">${n} ${n === 1 ? 'event' : 'events'}</span>` : ''}</div>
-      <div class="info"><div class="mono">${v.mono}</div><div><h4>${esc(v.name)}</h4><p>${v.area}</p></div><span class="rate">${ic(I.star, 'sm fill')}${v.rating}</span></div></a>`;
+      <div class="info"><div class="mono">${vlogo(v)}</div><div><h4>${esc(v.name)}</h4><p>${v.type}, ${v.area}</p></div></div></a>`;
   }
   function rail(inner, cls = '') {
     return `<div class="railwrap"><button class="rarr l" data-rail="-1" aria-label="Scroll left">${ic(I.arrowl, 'sm')}</button><div class="rail ${cls}">${inner}</div><button class="rarr r" data-rail="1" aria-label="Scroll right">${ic(I.arrow, 'sm')}</button></div>`;
@@ -134,7 +135,7 @@
         <div><h5>Help</h5><ul><li><a href="#/profile">Account</a></li><li><a href="classic/index.html">Old website</a></li></ul></div>
         <div><h5>Made in Goa</h5><ul><li>Panaji, Goa (sample address)</li><li>hello@ilovegoahh.com</li></ul></div>
       </div>
-      <div class="legal"><span>© 2026 I Love Goahh! Demo site. Events, places and prices are made up. Photos from Unsplash.</span><span>Powered by <b>KILOWOTT</b></span></div>
+      <div class="legal"><span>© 2026 I Love Goahh! Demo site. Club names and logos belong to their owners and are shown for demo purposes only, with no partnership implied. Events, artists and prices are made up. Photos from Unsplash.</span><span>Powered by <b>KILOWOTT</b></span></div>
       <p class="psst">Psst. Tap the heart in our logo three times.</p>
     </footer>`;
   }
@@ -240,7 +241,7 @@
     if (qs.d !== undefined) NS.d = qs.d;
     if (qs.g !== undefined) NS.g = qs.g || null;
     if (qs.v !== undefined) NS.v = qs.v || null;
-    const clubs = [...D.venues].sort((a, b) => b.rating - a.rating);
+    const clubs = D.venues;
     const feat = upcoming().filter((e) => e.featured);
     const trend = [...upcoming()].sort((a, b) => b.sold * b.going - a.sold * a.going).slice(0, 5);
     const days = [];
@@ -257,7 +258,7 @@
         ${days.map((d, n) => `<button class="day${NS.d === String(n) ? ' on' : ''}" data-d="${n}"><small>${n === 0 ? 'Today' : DAYS[d.getDay()]}</small><b>${d.getDate()}</b></button>`).join('')}
       </div>
       <div class="flabel">Clubs in Goa</div>
-      <div class="vibes" id="vibes"><button class="chip${!NS.v ? ' on' : ''}" data-v="">All clubs</button>${clubs.map((v) => `<button class="chip vc${NS.v === v.id ? ' on' : ''}" data-v="${v.id}"><img src="${nimg(v.img, true)}" alt="">${esc(v.name)}</button>`).join('')}</div>
+      <div class="vibes" id="vibes"><button class="chip${!NS.v ? ' on' : ''}" data-v="">All clubs</button>${clubs.map((v) => `<button class="chip vc${NS.v === v.id ? ' on' : ''}" data-v="${v.id}">${vlogo(v)}${esc(v.name)}</button>`).join('')}</div>
     </section>
 
     <section class="feat" id="feat">
@@ -352,7 +353,7 @@
           <li>${ic(I.scan, 'sm')}Ticket on your phone</li><li>${ic(I.glass, 'sm')}Card or UPI at the bar</li></ul></div>
         <div><h2 class="h2" style="margin-bottom:12px">Venue</h2>
           <div class="map">${mapSvg()}<div class="pin"><b>${esc(v.name)}</b><i></i></div></div>
-          <a class="lu" href="#/nights/v/${v.id}" style="margin-top:10px"><img src="${nimg(v.img, true)}" alt=""><div><b>${esc(v.name)}</b><small>${v.type}, ${v.area}</small></div><span class="t">${ic(I.chev, 'sm')}</span></a></div>
+          <a class="lu" href="#/nights/v/${v.id}" style="margin-top:10px"><span class="lulogo">${vlogo(v)}</span><div><b>${esc(v.name)}</b><small>${v.type}, ${v.area}</small></div><span class="t">${ic(I.chev, 'sm')}</span></a></div>
       </div>
       <aside class="book" id="tickets"><h3>Tickets</h3><p class="mut" style="margin:0;font-size:13px">Prices include taxes.</p>
         <div class="tiers" id="tiers">${e.tiers.map(tierRow).join('')}</div>
@@ -509,7 +510,7 @@
     const v = V(id); if (!v) return notFound();
     const evs = upcoming().filter((e) => e.venue === id);
     return `<section class="ehero vhero"><img src="${nimg(v.img)}" alt="" id="eimg">
-      <div class="body"><span class="tag">${ic(I.star, 'sm fill')} ${v.rating} rating</span>
+      <div class="body"><div class="vbadge">${vlogo(v)}</div>
       <h1 class="h1 fit">${esc(v.name)}</h1><p class="sub">${v.type}, ${v.area}</p></div></section>
     <div class="wrap" style="display:grid;gap:30px;padding-top:22px;max-width:1100px">
       <p class="prose">${esc(v.about)}</p>
@@ -671,7 +672,7 @@
   }
   const W = { step: 0, d: {} };
   const WSTEPS = [
-    { t: 'Your place', p: 'Tell us where your events happen.', f: [['vname', 'Name of your place', 'text', true], ['vtype', 'Type', ['Club', 'Beach club', 'Bar or lounge', 'Rooftop', 'Live music', 'Party organiser'], true], ['varea', 'Area', D.areas.slice(1).concat(['Other']), true], ['vcap', 'How many people fit?', ['Under 150', '150 to 500', '500 to 1,500', 'Over 1,500'], true]] },
+    { t: 'Your place', p: 'Tell us where your events happen.', f: [['vname', 'Name of your place', 'text', true], ['vtype', 'Type', ['Club', 'Beach club', 'Bar or lounge', 'Rooftop', 'Live music', 'Party organiser'], true], ['varea', 'Area', D.allAreas.concat(['Other']), true], ['vcap', 'How many people fit?', ['Under 150', '150 to 500', '500 to 1,500', 'Over 1,500'], true]] },
     { t: 'Your events', p: 'What kind of events do you run?', picks: true, f: [['vfreq', 'How often?', ['Every night', 'A few nights a week', 'Weekends', 'A few times a month', 'Now and then'], true], ['vprice', 'Usual ticket price', ['Free', 'Under ₹500', '₹500 to ₹1,500', '₹1,500 to ₹3,000', 'Over ₹3,000'], true], ['vig', 'Instagram', 'text', false]] },
     { t: 'Your details', p: 'Who should we call?', f: [['cname', 'Your name', 'text', true], ['crole', 'Your role', ['Owner', 'Manager', 'Organiser', 'Marketing', 'Other'], true], ['cphone', 'Mobile number', 'tel', true], ['cemail', 'Email', 'email', true]] }
   ];
