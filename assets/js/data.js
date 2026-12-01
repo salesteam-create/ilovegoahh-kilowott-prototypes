@@ -27,7 +27,7 @@
   ];
 
   /* ---------- nightlife ---------- */
-  const areas = ['All Goa', 'Baga', 'Vagator', 'Candolim'];
+  const areas = ['All Goa', 'Baga', 'Vagator', 'Anjuna', 'Calangute', 'Candolim', 'Morjim', 'Arambol', 'Assagao', 'Panjim', 'Palolem', 'Agonda'];
   const allAreas = ['Anjuna', 'Vagator', 'Morjim', 'Baga', 'Calangute', 'Candolim', 'Assagao', 'Panjim', 'Ashwem', 'Palolem'];
   const genres = [
     { id: 'techno', name: 'Techno', c: '#7b5cff' },

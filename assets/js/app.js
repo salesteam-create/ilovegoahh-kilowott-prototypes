@@ -251,7 +251,7 @@
     for (let n = 0; n < 10; n++) { const d = new Date(); d.setDate(d.getDate() + n); days.push(d); }
     return `
     <section class="wrap nhead">
-      <div class="vibes areas" id="areas" role="group" aria-label="Area">${D.areas.map((a) => `<button class="chip${a === NS.area ? ' on' : ''}" data-a="${a}">${a === 'All Goa' ? ic(I.pin, 'sm') : ''}${a}</button>`).join('')}</div>
+      <div class="vibes areas" id="areas" role="group" aria-label="Area">${D.areas.map((a) => { const n = a === 'All Goa' ? 0 : upcoming().filter((e) => V(e.venue).area === a).length; return `<button class="chip${a === NS.area ? ' on' : ''}" data-a="${a}">${a === 'All Goa' ? ic(I.pin, 'sm') : ''}${a}${n ? `<span class="cnt">${n}</span>` : ''}</button>`; }).join('')}</div>
       <h1 class="h1 fit">Goa<br><span class="gtext">after dark</span></h1>
       <p>Parties, clubs and sunset shows across Goa. Book in a minute and show your ticket on your phone at the door.</p>
       <label class="search">${ic('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', 'sm')}<input id="nq" type="search" placeholder="Search events or places" value="${esc(NS.q)}" autocomplete="off"></label>
@@ -294,7 +294,8 @@
     $('#rk').textContent = list.length + (list.length === 1 ? ' event' : ' events') + (NS.area !== 'All Goa' ? ' in ' + NS.area : '') + (NS.v ? ' at ' + V(NS.v).name : '') + (NS.g ? ', ' + G(NS.g).name : '') + (NS.q ? ', “' + NS.q + '”' : '');
     $('#rt').textContent = dl;
     $('#clear').hidden = !(NS.d !== 'all' || NS.g || NS.v || NS.area !== 'All Goa' || NS.q);
-    $('#egrid').innerHTML = list.length ? list.map(ecard).join('') : `<div class="empty" style="grid-column:1/-1"><b>Nothing found</b>Try another day or club.</div>`;
+    const noArea = NS.area !== 'All Goa' && !upcoming().some((e) => V(e.venue).area === NS.area);
+    $('#egrid').innerHTML = list.length ? list.map(ecard).join('') : noArea ? `<div class="empty" style="grid-column:1/-1"><b>Coming soon to ${esc(NS.area)}</b>We’re adding clubs here. For now, try Baga, Vagator or Candolim.</div>` : `<div class="empty" style="grid-column:1/-1"><b>Nothing found</b>Try another day or club.</div>`;
   }
   function mountNights(qs) {
     if (qs.q) { NS.q = qs.q; $('#nq').value = qs.q; }
