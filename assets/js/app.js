@@ -135,6 +135,7 @@
         <div><h5>Made in Goa</h5><ul><li>Panaji, Goa (sample address)</li><li>hello@ilovegoahh.com</li></ul></div>
       </div>
       <div class="legal"><span>© 2026 I Love Goahh! Demo site. Events, places and prices are made up. Photos from Unsplash.</span><span>Powered by <b>KILOWOTT</b></span></div>
+      <p class="psst">Psst. Tap the heart in our logo three times.</p>
     </footer>`;
   }
 
@@ -721,6 +722,51 @@
     };
   }
 
+  /* ================= SECRET GUIDE (easter egg) ================= */
+  const SCAMS = [
+    ['Taxis', 'Agree the fare before you get in. Big ride apps are limited in Goa, so use the GoaMiles app or ask your hotel what a fair price is.'],
+    ['Scooter rentals', 'Take a video of the scooter from every side before you ride off, so you can’t be blamed for old scratches. Give a photocopy of your ID, never your original passport.'],
+    ['Legal rental bikes', 'Rent from shops whose bikes have black number plates with yellow letters. That is the legal plate for rentals. Wear a helmet and carry your licence.'],
+    ['Party tickets', 'Don’t buy “entry passes” from people on the beach or in your DMs. Buy from the club or a trusted app, and check the date and name on the ticket.'],
+    ['Bar bills', 'Look at the menu price before you order, especially “specials” and shots. Check your bill before you pay.'],
+    ['Free gift scratch cards', 'If a stranger hands you a scratch card and you “win”, it is usually a pitch for a long holiday-club sales talk. Smile and walk on.'],
+    ['Water sports', 'Agree the price for each ride before you start, and make sure you get a life jacket that fits.'],
+    ['Cash machines', 'Use ATMs inside or next to a bank. Cover the keypad when you type your PIN.'],
+    ['Online stays', 'Book through a known website. Be careful if a host asks you to pay the full amount by bank transfer to a personal account.'],
+    ['Drugs', 'Don’t buy anything offered to you. It is illegal, the penalties are serious, and “friendly” sellers are a common trap.'],
+    ['Fines', 'A real traffic fine comes with an official receipt or e-challan. Ask for one if someone in uniform wants cash.'],
+    ['Your drink', 'Keep it with you and don’t accept open drinks from strangers.']
+  ];
+  const TIPS = [
+    ['When to go', 'November to February has the best weather and the most parties. June to September is the monsoon: green and quiet, but many beach shacks close and the sea is rough.'],
+    ['North or South', 'North Goa (Anjuna, Vagator, Baga) is for parties and nightlife. South Goa (Palolem, Agonda) is calmer, with quieter beaches.'],
+    ['Get around', 'A scooter is the easiest way to explore. For longer trips or late nights, book a taxi.'],
+    ['Markets', 'Anjuna flea market on Wednesdays, the Arpora night market on Saturdays and Mapusa market on Fridays.'],
+    ['Eat local', 'Try fish curry rice, chicken cafreal, xacuti, fresh poi bread and bebinca for dessert. Feni, made from cashew or coconut, is the local drink.'],
+    ['Old Goa and Panjim', 'See the old churches in Old Goa and walk the colourful lanes of Fontainhas in Panjim, best in the morning.'],
+    ['Sunsets', 'Chapora Fort and the Vagator cliffs are great sunset spots. Get there 30 minutes early.'],
+    ['Beach safety', 'Swim only near lifeguards and stay out of red-flag areas. The sea can be strong, even when it looks calm.'],
+    ['Beach rules', 'Drinking alcohol in the open on beaches can get you fined. Enjoy your drinks at a shack or bar.'],
+    ['Respect', 'Beachwear is for the beach. Cover up a little in towns, churches and temples.'],
+    ['Stay cool', 'Drink lots of water, wear sunscreen and rest in the afternoon heat.'],
+    ['Book ahead', 'Weekend parties and New Year’s Eve sell out. Book tickets early and keep them on your phone.'],
+    ['Pay', 'UPI works in most places, but keep some cash for small shops and markets.'],
+    ['Emergency', 'Dial 112 for police, fire or ambulance anywhere in India.']
+  ];
+  let gtab = 'scams';
+  function guidePage() {
+    const list = gtab === 'scams' ? SCAMS : TIPS;
+    return `<section class="wrap guide">
+      <div class="gstamp">Secret guide</div>
+      <h1 class="h1 fit">Goa, the<br><span style="color:var(--red)">smart way</span></h1>
+      <p class="mut">You found it. Here’s what locals wish every visitor knew.</p>
+      <div class="ptabs" id="gtabs"><button data-gt="scams" class="${gtab === 'scams' ? 'on' : ''}">Don’t get scammed</button><button data-gt="tips" class="${gtab === 'tips' ? 'on' : ''}">Best trip tips</button></div>
+      <ol class="glist">${list.map(([h, p]) => `<li class="rv"><h3>${h}</h3><p>${p}</p></li>`).join('')}</ol>
+      <div class="gfoot"><p class="mut">These are general tips. Rules and prices change, so check locally when in doubt.</p>
+      <div class="row2"><a class="btn ghost" href="#/shop?c=drinks">Grab some water</a><a class="btn red" href="#/nights">Plan a night out</a></div></div>
+    </section><div style="height:30px"></div>`;
+  }
+
   function notFound() {
     return `<section class="wrap phead" style="text-align:center;padding:80px 16px"><h1 class="h1">Lost in<br><span class="gtext">Goa?</span></h1><p>That page doesn’t exist. Happens to the best of us.</p><div style="margin-top:20px"><a class="btn" href="#/">Take me home</a></div></section>`;
   }
@@ -770,7 +816,7 @@
   /* ================= ROUTER ================= */
   let cleanups = [];
   const NIGHT = ['nights', 'event', 'venue', 'tickets', 'ticket', 'partner', 'apply'];
-  const DETAIL = ['event', 'venue', 'product', 'ticket', 'apply'];
+  const DETAIL = ['event', 'venue', 'product', 'ticket', 'apply', 'guide'];
   function parse() {
     const h = location.hash.replace(/^#/, '') || '/';
     const [path, q] = h.split('?');
@@ -785,6 +831,7 @@
     if (p[0] === 'tickets' && p[1]) return { r: 'ticket', id: p[1], qs };
     if (p[0] === 'tickets') return { r: 'tickets', qs };
     if (p[0] === 'profile') return { r: 'profile', qs };
+    if (p[0] === 'guide') return { r: 'guide', qs };
     if (p[0] === 'partner' && p[1] === 'apply') return { r: 'apply', qs };
     if (p[0] === 'partner') return { r: 'partner', qs };
     return { r: '404', qs };
@@ -811,6 +858,7 @@
       case 'tickets': html = ticketsPage(); break;
       case 'ticket': html = ticketPage(R.id); title = 'Your ticket'; break;
       case 'profile': html = profile(); break;
+      case 'guide': html = guidePage(); title = 'Secret Goa guide'; break;
       case 'partner': html = partner(); break;
       case 'apply': html = partnerApply(); title = 'List your venue'; break;
       default: html = notFound();
@@ -828,6 +876,7 @@
     if (R.r === 'product') mountProduct(R.id);
     if (R.r === 'apply') { if (W.step === 4) { W.step = 0; W.d = {}; } renderWiz(); }
     if (R.r === 'ticket') { const t = tickets.find((x) => x.ref === R.id); if (t) $('#icsBtn').onclick = () => ics(E(t.eventId)); }
+    if (R.r === 'guide') $('#gtabs').onclick = (e) => { const b = e.target.closest('[data-gt]'); if (b) { gtab = b.dataset.gt; render(); } };
     if (R.r === 'tickets') $('#ttabs').onclick = (e) => { const b = e.target.closest('[data-t]'); if (b) { tixTab = b.dataset.t; render(); } };
     if (R.r === 'profile') $('#resetDemo').onclick = () => { if (!confirm('Clear your bag, tickets and saved nights on this device?')) return; cart = []; tickets = []; saved = []; orders = 0; ['cart', 'tickets', 'saved', 'orders', 'partnerApps'].forEach((k) => S.set(k, k === 'orders' ? 0 : [])); badges(); render(); toast('Demo data cleared'); };
     reveal(); countdowns(); rails(); fitText();
@@ -886,6 +935,22 @@
     if (a && a.getAttribute('href').length > 1 && !a.getAttribute('href').startsWith('#/')) { e.preventDefault(); const el = document.getElementById(a.getAttribute('href').slice(1)); if (el) el.scrollIntoView({ behavior: 'smooth' }); }
   });
   $('#scrim').onclick = closeSheet;
+  // easter egg: tap the logo heart 3 times, or type "goa" on a keyboard
+  (() => {
+    const found = () => { if (parse().r === 'guide') return; go('#/guide'); setTimeout(() => { toast('You found the secret Goa guide'); confetti(['#c8262c', '#111', '#f4d33c', '#2f6fd6', '#fff']); }, 350); };
+    let taps = [], keys = '';
+    $('.topbar .brand [data-heart]').addEventListener('click', (e) => {
+      e.preventDefault(); e.stopPropagation();
+      const now = Date.now(); taps = taps.filter((t) => now - t < 1500); taps.push(now);
+      const h = e.currentTarget; h.classList.remove('beat'); void h.offsetWidth; h.classList.add('beat');
+      if (taps.length >= 3) { taps = []; found(); }
+    });
+    addEventListener('keydown', (e) => {
+      if (e.target.closest('input,textarea,select')) return;
+      keys = (keys + e.key.toLowerCase()).slice(-3);
+      if (keys === 'goa') found();
+    });
+  })();
   $('#backBtn').onclick = () => { if (history.length > 1 && last) history.back(); else go('#/'); };
   addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
   // swipe down to close sheet (mobile)

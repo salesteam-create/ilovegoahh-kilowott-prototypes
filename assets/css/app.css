@@ -713,3 +713,22 @@ body.detail .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
   .rv{opacity:1;transform:none}
 }
 @media(min-width:900px){.pdash{grid-template-columns:1fr 1.1fr}}
+
+/* secret guide (easter egg) */
+.brand [data-heart]{display:inline-flex;cursor:pointer;padding:4px;margin:-4px}
+.brand [data-heart].beat svg{animation:beat .45s var(--ease)}
+@keyframes beat{40%{transform:scale(1.45)}}
+.psst{margin:16px 0 0;font-size:11.5px;color:var(--mut);opacity:.7}
+.guide{max-width:760px;margin:0 auto;padding-top:24px}
+.gstamp{display:inline-block;transform:rotate(-4deg);border:2px solid var(--red);color:var(--red);font-weight:800;font-size:12px;letter-spacing:.14em;text-transform:uppercase;padding:6px 12px;border-radius:8px;margin-bottom:16px}
+.guide h1{font-size:clamp(40px,8vw,84px);margin:0 0 10px}
+.guide>p{margin:0 0 20px}
+.guide .ptabs{width:100%;max-width:420px}
+.guide .ptabs button{flex:1;padding:0 10px}
+.glist{list-style:none;margin:0;padding:0;counter-reset:g;display:grid;gap:10px}
+.glist li{counter-increment:g;position:relative;padding:16px 16px 16px 58px;border-radius:18px;background:var(--bg2)}
+.glist li::before{content:counter(g);position:absolute;left:16px;top:16px;width:28px;height:28px;border-radius:50%;background:var(--red);color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center}
+.glist h3{margin:0 0 4px;font-size:16px;font-weight:700}
+.glist p{margin:0;color:var(--mut);font-size:14.5px;line-height:1.5}
+.gfoot{margin-top:22px;display:grid;gap:14px}
+.gfoot p{margin:0;font-size:12.5px}
